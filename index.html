@@ -1,0 +1,758 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>晶体学基础</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* 布局:页头 + 8 个步骤;主画布(全宽);副画布 | 本步讲解(要点 + 推理链 + 试一试);控制;名词解释;原理与公式。 */
+:root{
+  --bg:#F1F1F5; --surface:#FFFFFF; --surface-2:#F5F5F9; --ink:#191A24; --muted:#5E6072; --line:#D8D9E3;
+  --accent:#4C3FB8; --accent-ink:#FFFFFF; --accent-soft:#E7E4FA;
+  --atom:#3B3D52; --pos:#E03131; --neg:#1C7ED6; --wave:#4C3FB8; --c1:#E8590C; --c2:#2B8A3E; --c3:#C2255C; --gap:#E03131;
+  --grid:rgba(25,26,36,.08); --tick:rgba(25,26,36,.45); --pill:rgba(255,255,255,.93); --canvas:#FBFBFD;
+  --f-ui:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  --f-num:ui-monospace,"SF Mono","Cascadia Mono",Consolas,"Roboto Mono",Menlo,monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0E0E14; --surface:#16161F; --surface-2:#1C1C27; --ink:#E6E6F0; --muted:#9A9CB2; --line:#2B2C3A;
+  --accent:#A89BFF; --accent-ink:#0E0E14; --accent-soft:#25213F;
+  --atom:#C9CBE0; --pos:#FF6B6B; --neg:#74C0FC; --wave:#A89BFF; --c1:#FFA94D; --c2:#69DB7C; --c3:#F783AC; --gap:#FF6B6B;
+  --grid:rgba(230,230,240,.07); --tick:rgba(230,230,240,.45); --pill:rgba(22,22,31,.93); --canvas:#12121A;
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0E0E14; --surface:#16161F; --surface-2:#1C1C27; --ink:#E6E6F0; --muted:#9A9CB2; --line:#2B2C3A;
+  --accent:#A89BFF; --accent-ink:#0E0E14; --accent-soft:#25213F;
+  --atom:#C9CBE0; --pos:#FF6B6B; --neg:#74C0FC; --wave:#A89BFF; --c1:#FFA94D; --c2:#69DB7C; --c3:#F783AC; --gap:#FF6B6B;
+  --grid:rgba(230,230,240,.07); --tick:rgba(230,230,240,.45); --pill:rgba(22,22,31,.93); --canvas:#12121A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{background:var(--bg);color:var(--ink);margin:0}
+body{font-family:var(--f-ui);font-size:15px;line-height:1.6}
+.wrap{max-width:1320px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
+header{display:flex;flex-direction:column;gap:10px}
+.eyebrow{font-size:12px;letter-spacing:.14em;color:var(--muted);margin:0 0 4px}
+h1{font-size:clamp(24px,3.2vw,34px);line-height:1.15;margin:0;font-weight:750}
+.lede{margin:6px 0 0;color:var(--muted);max-width:86ch}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tab{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:7px 12px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;line-height:1.25}
+.tab small{font-size:11.5px;color:var(--muted)}
+.tab:hover{border-color:var(--accent)}
+.tab[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
+button:focus-visible,input:focus-visible,summary:focus-visible,canvas:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;min-width:0;display:flex;flex-direction:column}
+.panel-head{display:flex;justify-content:space-between;align-items:baseline;gap:6px 12px;padding:10px 14px 8px;flex-wrap:wrap}
+.panel-head b{font-size:14px;font-weight:650}
+.panel-head span{font-size:12px;color:var(--muted)}
+.cv{position:relative;width:100%;background:var(--canvas)}
+.cv canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#aBox{aspect-ratio:2.5/1;min-height:240px}
+#bBox{aspect-ratio:1.3/1}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px 16px;min-width:0;display:flex;flex-direction:column;gap:10px}
+.card h2{font-size:13px;margin:0;color:var(--muted);font-weight:600;letter-spacing:.06em}
+.lesson h3{margin:0;font-size:17px}
+.lesson p{margin:0;font-size:14.5px}
+.lesson ul,.lesson ol{margin:0;padding-left:20px;font-size:14px}
+.lesson li+li{margin-top:3px}
+.chain{border-left:3px solid var(--accent);padding:6px 0 6px 12px;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.chain .q{font-family:"Times New Roman",Times,serif;font-size:16px;background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:4px 8px;overflow-x:auto;white-space:nowrap}
+.chain .q small{font-family:var(--f-ui);font-size:12px;color:var(--muted);margin-left:8px}
+.try{background:var(--accent-soft);border-radius:8px;padding:8px 12px;font-size:14px}
+.try b{color:var(--accent)}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px 20px;align-items:end}
+.field{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center}
+.field label{font-size:13.5px}
+.field output{font-family:var(--f-num);font-size:13px;font-weight:600}
+.field input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--accent);margin:0}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font:inherit;font-size:14px;border-radius:8px;padding:7px 12px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.read{font-family:var(--f-num);font-size:13.5px;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:8px 12px;white-space:pre-wrap}
+.term{border-bottom:1.5px dotted var(--accent);cursor:help}
+.tip{position:fixed;z-index:50;max-width:min(340px,calc(100vw - 24px));background:var(--surface);color:var(--ink);border:1px solid var(--accent);border-radius:8px;padding:9px 11px;font-size:13.5px;line-height:1.55;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+.tip b{color:var(--accent)}
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.gloss div{border:1px solid var(--line);border-radius:8px;padding:9px 12px;background:var(--surface-2);font-size:13.5px}
+.gloss div b{display:block;color:var(--accent);margin-bottom:2px}
+details.theory{background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+details.theory>summary{cursor:pointer;padding:14px 16px;font-weight:650;list-style:none;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+details.theory>summary::-webkit-details-marker{display:none}
+details.theory>summary::before{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);transition:transform .15s}
+details.theory[open]>summary::before{transform:rotate(45deg)}
+details.theory>summary span{font-weight:400;color:var(--muted);font-size:13px}
+.tb{padding:0 16px 20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 32px}
+.tb h3{font-size:15px;margin:0 0 6px}
+.tb p{margin:0 0 8px}
+.eq{font-family:"Times New Roman",Times,serif;font-size:17px;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:6px 0 10px;overflow-x:auto;white-space:nowrap}
+@media (max-width:900px){.pair,.tb{grid-template-columns:minmax(0,1fr)} #aBox{aspect-ratio:1.6/1} .tab{flex:1 1 calc(50% - 8px)}}
+</style>
+</head>
+<body>
+<style>
+.ctab{border-collapse:collapse;font-size:13px;width:100%}
+.ctab th,.ctab td{border:1px solid var(--line);padding:3px 7px;text-align:center}
+.ctab th{background:var(--surface-2);color:var(--muted);font-weight:600}
+.ctab td.hl{background:var(--accent-soft);font-weight:700}
+.tblw{overflow-x:auto}
+#aBox canvas{touch-action:none}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <p class="eyebrow">材料科学基础(徐恒钧主编)· 第二章 材料的结构 · 第一节 晶体学基础 · 交互演示</p>
+      <h1>晶体学基础:点阵、对称、指数与投影</h1>
+      <p class="lede">晶体 = 质点在三维空间按周期重复排列。这一节就是一套描述“怎样重复”的语言:<b>空间点阵</b>(抽象出几何规律)、<b>对称</b>(32 种点群 → 7 个晶系 → 14 种布拉维格子 → 230 种空间群)、<b>指数</b>(给晶面、晶向起名字)和<b>投影</b>(把三维的角度关系画到纸上)。上面的三维图都可以用鼠标或手指拖动旋转。</p>
+    </div>
+    <div class="tabs" role="group" aria-label="步骤" id="tabs"></div>
+  </header>
+
+  <section class="panel">
+    <div class="panel-head"><b id="aTitle"></b><span id="aSub"></span></div>
+    <div class="cv" id="aBox"><canvas id="cvA"></canvas></div>
+  </section>
+
+  <section class="pair">
+    <div class="panel">
+      <div class="panel-head"><b id="bTitle"></b><span id="bSub"></span></div>
+      <div class="cv" id="bBox"><canvas id="cvB"></canvas></div>
+    </div>
+    <div class="card lesson" id="lesson"></div>
+  </section>
+
+  <section class="card">
+    <h2>控制</h2>
+    <div class="ctl" id="ctl"></div>
+    <div class="btns" id="btns"></div>
+    <div class="read" id="read" hidden></div>
+  </section>
+
+  <section class="card">
+    <h2>名词解释(正文里带虚线下划线的词可以点开)</h2>
+    <div class="gloss" id="gloss"></div>
+  </section>
+
+  <details class="theory">
+    <summary>本节公式汇总(式 2-1 ~ 2-7)<span>四轴指数换算 · 晶带定律 · 晶面间距</span></summary>
+    <div class="tb">
+      <section><h3>六方四轴指数</h3><div class="eq">h + k + i = 0 ;&nbsp; u + v + t = 0</div><div class="eq">u = (2U − V)/3,v = (2V − U)/3,t = −(U + V)/3,w = W  (2-1)</div></section>
+      <section><h3>晶带定律</h3><div class="eq">hu + kv + lw = 0</div><div class="eq">u:v:w = |k₁ l₁; k₂ l₂| : |l₁ h₁; l₂ h₂| : |h₁ k₁; h₂ k₂|  (2-2)</div></section>
+      <section><h3>晶面间距</h3><div class="eq">正交:1/d² = h²/a² + k²/b² + l²/c²(2-4) 四方:1/d² = (h²+k²)/a² + l²/c²(2-5)</div><div class="eq">立方:d = a/√(h²+k²+l²)(2-6) 六方:1/d² = 4(h²+hk+k²)/(3a²) + l²/c²(2-7)</div></section>
+      <section><h3>立方晶系面角</h3><div class="eq">cos φ = (h₁h₂ + k₁k₂ + l₁l₂) / √[(h₁²+k₁²+l₁²)(h₂²+k₂²+l₂²)]</div><p>立方晶系中 [hkl] ⊥ (hkl),所以面角就是两个法线方向的夹角(补充公式)。</p></section>
+    </div>
+  </details>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const TAU = Math.PI * 2, PI = Math.PI;
+const GL = {
+  '晶体': '内部质点(原子、离子、分子)在三维空间周期性重复排列的固体。不具备这种排列的是非晶体。',
+  '晶胞': '能反映晶体内部质点排列的周期性和对称性的最小单位(含具体的原子)。晶胞在空间无隙地重复堆砌就得到整个晶体。',
+  '等同点': '晶体结构中物质种类相同、周围环境(几何与物理)完全相同的点。',
+  '空间点阵': '由等同点(结点)在三维空间作周期性排列构成的几何图形,也叫空间格子。它只反映周期规律,是抽象的几何点。',
+  '结点': '空间点阵中的点,又叫阵点。',
+  '行列': '结点在一条直线上排成的列,同一行列上相邻结点间距叫结点间距。',
+  '面网': '结点在一个平面上排成的网。',
+  '对称': '物体中相同部分有规律地重复。',
+  '对称操作': '使物体中相同部分重复的动作,如旋转、反映、反伸。',
+  '对称要素': '进行对称操作时所凭借的几何要素:点(对称中心)、线(对称轴)、面(对称面)。',
+  '对称中心': 'C,一个点:任意直线通过它,两端等距离处必有对应点。操作是“反伸”。',
+  '对称面': 'P,一个平面:把图形分成互为镜像的两半。操作是“反映”。',
+  '对称轴': 'Lⁿ,一条直线:绕它旋转 360°/n 后图形复原。晶体中只有 n = 1、2、3、4、6。',
+  '基转角': '对称轴旋转后使图形重复的最小角度 α,n = 360°/α。',
+  '旋转反伸轴': 'L_iⁿ,绕轴旋转 360°/n 后再对轴上一点反伸,两步合起来才使图形复原的复合对称要素。',
+  '对称型': '一个晶体中全部宏观对称要素的组合,也叫点群。晶体中共有 32 种。',
+  '点群': '同“对称型”。所有对称操作都至少保持一个点不动。',
+  '晶族': '按有无高次轴及高次轴数目把晶体分成高级、中级、低级三个晶族。',
+  '晶系': '按对称特点把晶体分成 7 个晶系:立方、六方、四方、三方、正交(斜方)、单斜、三斜。',
+  '高次轴': 'n > 2 的对称轴(L³、L⁴、L⁶ 及其旋转反伸轴)。',
+  '晶轴': '晶体定向时选取的 3 根坐标轴 x、y、z(a、b、c 轴)。',
+  '轴角': '晶轴之间的夹角:α = b∧c,β = c∧a,γ = a∧b。',
+  '轴率': '三根晶轴单位长度之比 a:b:c。',
+  '晶体几何常数': 'a、b、c 和 α、β、γ 合称晶体几何常数(点阵参数、晶格常数)。',
+  '布拉维格子': '按选取原则从空间点阵中划出的单位平行六面体共有 14 种,叫 14 种布拉维格子。',
+  '原始格子': 'P,结点只在平行六面体 8 个角顶上。',
+  '底心格子': 'C(A、B),结点在角顶和一对平行面的中心。',
+  '体心格子': 'I,结点在角顶和体中心。',
+  '面心格子': 'F,结点在角顶和 6 个面的中心。',
+  '平移轴': '使图形平移一定距离后复原的直线,是晶体内部特有的对称要素。',
+  '滑移面': '先对平面反映,再沿平行于平面的方向平移一定距离(半个结点间距等)后复原的复合对称要素。',
+  '螺旋轴': '先绕轴旋转一定角度,再沿轴平移一定距离后复原的复合对称要素,如 2₁、3₁、4₂。',
+  '空间群': '晶体内部结构中全部对称要素(宏观 + 微观)的组合,共 230 种。',
+  '晶面': '晶体中由质点组成的平面。',
+  '晶向': '晶体中穿过质点的直线方向。',
+  '晶面指数': '(hkl),密勒指数:晶面在三根晶轴上截距系数的倒数比,化为最小整数。',
+  '晶向指数': '[uvw]:平行于该方向、过原点直线上一点的坐标比,化为最小整数。',
+  '晶面族': '{hkl},原子排列和分布完全相同、只是空间方位不同的一组等同晶面。',
+  '晶向族': '⟨uvw⟩,原子排列相同、方位不同的一组晶向。',
+  '单形': '由对称要素联系起来的一组晶面,如立方体 {100} 有 6 个面。',
+  '四轴定向': '六方、三方晶系用 a、b、d 三根互成 120° 的水平轴加一根 c 轴来定向,指数写作 (hkil),且 i = −(h + k)。',
+  '晶带': '所有相交于某一直线(或平行于这条直线)的晶面的组合;这条直线叫晶带轴。',
+  '晶面间距': '一组平行晶面中相邻两个面之间的距离 d_hkl。指数越小,间距越大,面上原子越密。',
+  '极射赤平投影': '把晶面的法线与球面的交点(极点)投影到赤道平面上的方法,能在平面上保留晶面之间的角度关系。',
+  '极点': '过球心的晶面法线与投影球面的交点。',
+  '吴氏网': '画有经线(大圆)和纬线(小圆)投影的网,用来在极射赤平投影图上量角度。'
+};
+$('gloss').innerHTML = Object.entries(GL).map(([k, v]) => `<div><b>${k}</b>${v}</div>`).join('');
+const tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; document.body.appendChild(tip);
+let tipFor = null;
+function showTip(el) { const t = el.dataset.t; tip.innerHTML = `<b>${t}</b><br>${GL[t] || ''}`; tip.hidden = false; const r = el.getBoundingClientRect(); const tw = tip.offsetWidth, th = tip.offsetHeight; let x = Math.min(window.innerWidth - tw - 12, Math.max(12, r.left)); let y = r.bottom + 6; if (y + th > window.innerHeight - 8) y = r.top - th - 6; tip.style.left = x + 'px'; tip.style.top = y + 'px'; tipFor = el; }
+document.addEventListener('mouseover', e => { const el = e.target.closest('.term'); if (el) showTip(el); });
+document.addEventListener('mouseout', e => { const el = e.target.closest('.term'); if (el && tipFor === el) { tip.hidden = true; tipFor = null; } });
+document.addEventListener('click', e => { const el = e.target.closest('.term'); if (el) { if (tipFor === el && !tip.hidden) { tip.hidden = true; tipFor = null; } else showTip(el); } else if (!e.target.closest('.tip')) { tip.hidden = true; tipFor = null; } });
+
+const T = (w, l) => `<span class="term" data-t="${w}">${l || w}</span>`;
+/* ================= 画布工具 ================= */
+let C = {};
+const VARS = ['bg','surface','surface-2','ink','muted','line','accent','atom','pos','neg','wave','c1','c2','c3','gap','grid','tick','pill','canvas','f-ui','f-num'];
+function readColors() { const cs = getComputedStyle(document.documentElement); VARS.forEach(v => C[v] = cs.getPropertyValue('--' + v).trim()); }
+const cvs = {}; let dpr = 1;
+function setup(id) { const c = $(id); cvs[id] = { c, g: c.getContext('2d'), w: 0, h: 0 }; new ResizeObserver(() => { const r = c.getBoundingClientRect(); dpr = Math.min(devicePixelRatio || 1, 2); Object.assign(cvs[id], { w: r.width, h: r.height }); c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr); }).observe(c.parentElement); }
+['cvA', 'cvB'].forEach(setup);
+function begin(id) { const o = cvs[id]; o.g.setTransform(dpr, 0, 0, dpr, 0, 0); o.g.clearRect(0, 0, o.w, o.h); return o; }
+function arrow(g, x1, y1, x2, y2, col, lw = 2.2) {
+  const L = Math.hypot(x2 - x1, y2 - y1); if (L < 3) return;
+  const a = Math.atan2(y2 - y1, x2 - x1), hs = Math.min(9, L * .45);
+  g.strokeStyle = col; g.fillStyle = col; g.lineWidth = lw;
+  g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2 - Math.cos(a) * hs * .8, y2 - Math.sin(a) * hs * .8); g.stroke();
+  g.beginPath(); g.moveTo(x2, y2); g.lineTo(x2 - Math.cos(a - .45) * hs, y2 - Math.sin(a - .45) * hs); g.lineTo(x2 - Math.cos(a + .45) * hs, y2 - Math.sin(a + .45) * hs); g.closePath(); g.fill();
+}
+function pill(g, txt, x, y, col, align = 'center', size = 12) {
+  g.font = `600 ${size}px ${C['f-ui']}`; const tw = g.measureText(txt).width + 10, h = size + 7;
+  const x0 = align === 'center' ? x - tw / 2 : align === 'right' ? x - tw : x;
+  g.fillStyle = C.pill; g.beginPath(); g.roundRect ? g.roundRect(x0, y - h / 2, tw, h, 4) : g.rect(x0, y - h / 2, tw, h); g.fill();
+  g.fillStyle = col; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(txt, x0 + 5, y + .5);
+}
+function txt(g, s, x, y, col, size = 12, align = 'center', base = 'middle', weight = 500) { g.font = `${weight} ${size}px ${C['f-ui']}`; g.fillStyle = col; g.textAlign = align; g.textBaseline = base; g.fillText(s, x, y); }
+function niceStep(raw) { const p = Math.pow(10, Math.floor(Math.log10(raw))); const f = raw / p; return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p; }
+// 通用坐标系
+function axes(g, W, H, o) {
+  const { x0, x1, y0, y1, L = 46, R = 14, T = 14, B = 30, xl = '', yl = '', xt = null } = o;
+  const pw = W - L - R, ph = H - T - B, X = x => L + (x - x0) / (x1 - x0) * pw, Y = y => T + ph - (y - y0) / (y1 - y0) * ph;
+  g.strokeStyle = C.grid; g.lineWidth = 1; g.font = `10.5px ${C['f-num']}`; g.fillStyle = C.muted;
+  const ys = niceStep((y1 - y0) / 5); g.textAlign = 'right'; g.textBaseline = 'middle';
+  for (let y = Math.ceil(y0 / ys) * ys; y <= y1 + 1e-9; y += ys) { g.beginPath(); g.moveTo(L, Y(y)); g.lineTo(L + pw, Y(y)); g.stroke(); g.fillText(+y.toFixed(2) + '', L - 5, Y(y)); }
+  g.textAlign = 'center'; g.textBaseline = 'top';
+  if (xt) xt.forEach(([v, s]) => { g.beginPath(); g.moveTo(X(v), T); g.lineTo(X(v), T + ph); g.stroke(); g.fillText(s, X(v), T + ph + 5); });
+  else { const xs = niceStep((x1 - x0) / 6); for (let x = Math.ceil(x0 / xs) * xs; x <= x1 + 1e-9; x += xs) { g.beginPath(); g.moveTo(X(x), T); g.lineTo(X(x), T + ph); g.stroke(); g.fillText(+x.toFixed(2) + '', X(x), T + ph + 5); } }
+  g.strokeStyle = C.tick; g.beginPath(); g.moveTo(L, T); g.lineTo(L, T + ph); g.lineTo(L + pw, T + ph); g.stroke();
+  g.fillStyle = C.muted; g.font = `11px ${C['f-ui']}`; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillText(yl, L + 5, T + 2);
+  g.textAlign = 'right'; g.textBaseline = 'bottom'; g.fillText(xl, L + pw - 4, T + ph - 3);
+  return { X, Y, L, T, pw, ph };
+}
+function curve(g, fn, a, b, X, Y, col, lw = 2, dash = [], n = 300) { g.strokeStyle = col; g.lineWidth = lw; g.setLineDash(dash); g.beginPath(); for (let i = 0; i <= n; i++) { const x = a + (b - a) * i / n, y = fn(x); i ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y)); } g.stroke(); g.setLineDash([]); }
+
+
+/* ================= 三维工具 ================= */
+const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], mul = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], len = a => Math.hypot(a[0], a[1], a[2]), nrm = a => mul(a, 1 / (len(a) || 1));
+const P = { t: 0, yaw: 0.6, pitch: 0.35, auto: true, lastDrag: 0, lx: 0, ly: 0,
+  op: 4, opK: 0, opT: 0, cubeAx: 0, rotAx: 0, rotT: 0, sys: 0, cA: 1, cB: 1, cC: 1, cAl: 90, cBe: 90, cGa: 90, bv: 0, cell: 0, micro: 0, h: 1, k: 1, l: 1, p: 1, q: 1, r: 1, useInt: 0, u: 1, v: 1, w: 1, H4: 1, K4: 0, L4: 0, U3: 1, V3: 0, W3: 0, z1: 1, z2: 1, z3: 0, z4: 0, z5: 1, z6: 0, dsys: 0, da: 0.36, dc: 0.55, sh1: 1, sh2: 1, sh3: 1, sh4: 1, sh5: 0, sh6: 0, pk: 0 };
+function view(o, scale, cx = 0.5, cy = 0.52) { const W = o.w, H = o.h, s = Math.min(W, H) * scale, ox = W * cx, oy = H * cy, cyw = Math.cos(P.yaw), syw = Math.sin(P.yaw), cp = Math.cos(P.pitch), sp = Math.sin(P.pitch);
+  return v => { const x1 = v[0] * cyw - v[1] * syw, y1 = v[0] * syw + v[1] * cyw; return [ox + x1 * s, oy - (v[2] * cp - y1 * sp) * s, y1 * cp + v[2] * sp]; }; }
+function rot3d(x, y) { const now = performance.now(); if (now - P.lastDrag < 150) { P.yaw += (x - P.lx) * 0.01; P.pitch = Math.max(-1.4, Math.min(1.4, P.pitch + (y - P.ly) * 0.01)); } P.lx = x; P.ly = y; P.lastDrag = now; P.auto = false; }
+function autoRot(dt) { if (P.auto || performance.now() - P.lastDrag > 6000) { P.auto = true; P.yaw += dt * 0.25; } }
+const line3 = (g, pr, a, b, col, lw = 1.5, dash = []) => { const p = pr(a), q = pr(b); g.strokeStyle = col; g.lineWidth = lw; g.setLineDash(dash); g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); g.stroke(); g.setLineDash([]); };
+const dot3 = (g, pr, a, r, col, stroke) => { const p = pr(a); g.fillStyle = col; g.beginPath(); g.arc(p[0], p[1], r, 0, TAU); g.fill(); if (stroke) { g.strokeStyle = stroke; g.lineWidth = 1; g.stroke(); } };
+const poly3 = (g, pr, pts, fill, stroke, alpha = .35) => { g.beginPath(); pts.forEach((v, i) => { const p = pr(v); i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); }); g.closePath(); g.globalAlpha = alpha; g.fillStyle = fill; g.fill(); g.globalAlpha = 1; if (stroke) { g.strokeStyle = stroke; g.lineWidth = 1.6; g.stroke(); } };
+function cellCorners(a, b, c, o = [0, 0, 0]) { const r = []; for (const i of [0, 1]) for (const j of [0, 1]) for (const k of [0, 1]) r.push(add(o, add(add(mul(a, i), mul(b, j)), mul(c, k)))); return r; }
+const CE = [[0, 1], [0, 2], [0, 4], [1, 3], [1, 5], [2, 3], [2, 6], [3, 7], [4, 5], [4, 6], [5, 7], [6, 7]];
+function drawCell(g, pr, a, b, c, o, col, lw = 1.6) { const v = cellCorners(a, b, c, o); CE.forEach(([i, j]) => line3(g, pr, v[i], v[j], col, lw)); return v; }
+function axes3(g, pr, L = 1.35, labs = ['x', 'y', 'z']) { [[L, 0, 0], [0, L, 0], [0, 0, L]].forEach((v, i) => { const p = pr([0, 0, 0]), q = pr(v); arrow(g, p[0], p[1], q[0], q[1], C.muted, 1.3); txt(g, labs[i], q[0] + 5, q[1], C.muted, 12, 'left'); }); }
+const gcd = (a, b) => b ? gcd(b, a % b) : Math.abs(a);
+const gcd3 = (a, b, c) => gcd(gcd(Math.abs(a), Math.abs(b)), Math.abs(c)) || 1;
+const bar = n => n < 0 ? `${-n}̅` : `${n}`; // 负号用上划线
+const idx = (...v) => v.map(bar).join('');
+// 平面 h(x−ox)+k(y−oy)+l(z−oz)=1 与单位立方体相交的多边形
+function planePoly(h, k, l, cval = 1, ori) { const o = ori || [h < 0 ? 1 : 0, k < 0 ? 1 : 0, l < 0 ? 1 : 0], f = v => h * (v[0] - o[0]) + k * (v[1] - o[1]) + l * (v[2] - o[2]) - cval, V = cellCorners([1, 0, 0], [0, 1, 0], [0, 0, 1]), pts = [];
+  CE.forEach(([i, j]) => { const a = f(V[i]), b = f(V[j]); if (Math.abs(a) < 1e-9) pts.push(V[i]); if ((a < 0 && b > 0) || (a > 0 && b < 0)) { const t = a / (a - b); pts.push(add(V[i], mul(sub(V[j], V[i]), t))); } });
+  const uniq = []; pts.forEach(p => { if (!uniq.some(q => len(sub(p, q)) < 1e-6)) uniq.push(p); }); if (uniq.length < 3) return uniq;
+  const cen = mul(uniq.reduce((s, p) => add(s, p), [0, 0, 0]), 1 / uniq.length), n = nrm([h, k, l]), u = nrm(sub(uniq[0], cen)), w = cross(n, u);
+  return uniq.sort((p, q) => Math.atan2(dot(sub(p, cen), w), dot(sub(p, cen), u)) - Math.atan2(dot(sub(q, cen), w), dot(sub(q, cen), u))); }
+
+/* ================= 步骤 ================= */
+const STEPS = [];
+// ① 空间点阵
+STEPS.push({
+  tab: ['① 晶胞与空间点阵', '等同点 → 结点'],
+  aT: 'NaCl 的二维面:从实际结构中找出等同点,抽象成点阵(图 2-2)', aS: '拖动“抽象程度”:离子逐渐淡去,只剩下等同点;再连成面网',
+  bT: '三维:NaCl 晶胞与面心立方空间格子(图 2-1、2-3)', bS: '可拖动旋转。紫点 = 结点(这里取在 Na⁺ 位置,也可取在 Cl⁻ 或任意等同点)',
+  ctl: [['pk', '抽象程度', 0, 1, 0.01, v => ['实际结构', '找等同点', '只剩结点', '连成面网'][Math.min(3, Math.floor(v * 3.999))]]],
+  lesson: () => `<h3>① 晶体、晶胞与空间点阵</h3>
+<div class="chain"><div>X 射线衍射证明${T('晶体')}内部质点在三维空间周期性重复排列(图 2-1 NaCl)。能反映这种周期性和对称性的最小单元叫${T('晶胞')},它含有具体的原子、离子。</div><div>在 NaCl 中任选一个几何点(Cl⁻ 中心、Na⁺ 中心或两者交界处),一定能在结构中找出无数个与它<b>种类相同、环境相同</b>的点——${T('等同点')}。</div><div>把等同点抽象为几何点(${T('结点')}),就得到${T('空间点阵')}(空间格子)。直线上的结点构成${T('行列')},平面上的构成${T('面网')},三个不共面的行列构成空间格子;格子的基本单元是平行六面体(图 2-3)。</div></div>
+<p><b>区别</b>:空间格子由几何点组成,是无限的,只反映周期规律;晶胞由实在的质点组成,是有限的。用一句话:<b>晶体结构 = 空间点阵 + 结构基元</b>。</p>
+<div class="try"><b>试一试:</b>把“抽象程度”从 0 拉到 1,看 NaCl 怎样一步步变成一个点阵。</div>`,
+  drawA(o) {
+    const g = o.g, W = o.w, H = o.h, s = Math.min(W / 14, H / 7), f = P.pk * 3.999, st = Math.floor(f), fr = f - st, nx = Math.floor(W / s) + 2, ny = Math.floor(H / s) + 2, x0 = (W - (nx - 1) * s) / 2, y0 = (H - (ny - 1) * s) / 2;
+    const ionA = st === 0 ? 1 : st === 1 ? 1 - fr * 0.7 : 0.3 - Math.min(0.3, (st - 1) * 0.3);
+    for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { const x = x0 + i * s, y = y0 + j * s, na = (i + j) % 2 === 0;
+      g.globalAlpha = Math.max(0, st >= 2 ? 0.08 : ionA); g.fillStyle = na ? C.c1 : C.c2; g.beginPath(); g.arc(x, y, s * (na ? 0.28 : 0.42), 0, TAU); g.fill(); g.globalAlpha = 1;
+      if (na && st >= 1) { g.fillStyle = C.accent; g.beginPath(); g.arc(x, y, 4.5, 0, TAU); g.fill(); } }
+    if (st >= 3 || (st === 2 && fr > 0.5)) { g.strokeStyle = C.accent; g.lineWidth = 1.2; g.globalAlpha = st >= 3 ? 0.8 : (fr - 0.5) * 1.6; for (let i = -ny; i < nx + ny; i += 2) { g.beginPath(); g.moveTo(x0 + i * s, y0); g.lineTo(x0 + (i + ny) * s, y0 + ny * s); g.stroke(); g.beginPath(); g.moveTo(x0 + i * s, y0); g.lineTo(x0 + (i - ny) * s, y0 + ny * s); g.stroke(); } g.globalAlpha = 1; }
+    pill(g, ['实际 NaCl 结构(大球 Cl⁻,小球 Na⁺)', '紫点:所有 Na⁺ 中心都是等同点', '去掉离子,只留下几何点(结点)', '结点连成面网(平面点阵)'][Math.min(3, st)], 12, 18, C.accent, 'left', 13);
+  },
+  drawB(o) {
+    const g = o.g, pr = view(o, 0.26); const a = [1, 0, 0], b = [0, 1, 0], c = [0, 0, 1], O = [-0.5, -0.5, -0.5];
+    drawCell(g, pr, a, b, c, O, C.ink, 1.4);
+    const pts = []; for (let i = 0; i <= 2; i++) for (let j = 0; j <= 2; j++) for (let k = 0; k <= 2; k++) pts.push([i / 2, j / 2, k / 2, (i + j + k) % 2 === 0]);
+    pts.map(p => ({ p, q: pr(add(O, p)) })).sort((A, B) => A.q[2] - B.q[2]).forEach(({ p, q }) => { const na = p[3]; g.globalAlpha = 0.9; g.fillStyle = na ? C.c1 : C.c2; g.beginPath(); g.arc(q[0], q[1], na ? 7 : 11, 0, TAU); g.fill(); g.globalAlpha = 1; if (na) { g.fillStyle = C.accent; g.beginPath(); g.arc(q[0], q[1], 3, 0, TAU); g.fill(); } });
+    txt(g, 'Na⁺(紫点)构成面心立方点阵', 10, 10, C.accent, 12.5, 'left', 'top', 700);
+  },
+  drag: rot3d, tick: autoRot
+});
+// ② ③ 对称要素(宏观)
+const OPS2 = [
+  { n: '对称中心 C', k: 'C', n2: 2 }, { n: '对称面 P', k: 'P', n2: 2 },
+  { n: 'L¹', k: 'L', n2: 1 }, { n: 'L²', k: 'L', n2: 2 }, { n: 'L³', k: 'L', n2: 3 }, { n: 'L⁴', k: 'L', n2: 4 }, { n: 'L⁶', k: 'L', n2: 6 },
+  { n: 'L_i¹', k: 'Li', n2: 1 }, { n: 'L_i²', k: 'Li', n2: 2 }, { n: 'L_i³', k: 'Li', n2: 3 }, { n: 'L_i⁴', k: 'Li', n2: 4 }, { n: 'L_i⁶', k: 'Li', n2: 6 }];
+const EQV = { 'L_i¹': 'L_i¹ = C(等于对称中心)', 'L_i²': 'L_i² = P(等于垂直于轴的对称面)', 'L_i³': 'L_i³ = L³ + C', 'L_i⁴': 'L_i⁴ 不能由其它要素代替(独立的)', 'L_i⁶': 'L_i⁶ = L³ + P(P ⊥ L³)' };
+function applyOp(op, v) { const a = TAU / op.n2; if (op.k === 'C') return mul(v, -1); if (op.k === 'P') return [v[0], v[1], -v[2]]; const c = Math.cos(a), s = Math.sin(a), r = [v[0] * c - v[1] * s, v[0] * s + v[1] * c, v[2]]; return op.k === 'Li' ? mul(r, -1) : r; }
+function orbit(op) { const pts = [[0.8, 0, 0.45]]; for (let i = 0; i < 24; i++) { const q = applyOp(op, pts[pts.length - 1]); if (len(sub(q, pts[0])) < 1e-6) break; pts.push(q); } return pts; }
+STEPS.push({
+  tab: ['② 对称要素 C · P · Lⁿ', '对称的概念'],
+  aT: '对称操作的动画:从一个点出发,反复做操作,得到所有对称等效点', aS: '红点 = 起点;每 1.3 秒做一次操作(旋转弧线、反伸经过中心的虚线、反映的竖线)。可拖动旋转',
+  bT: '为什么晶体中没有 5 次轴?', bS: '能铺满平面的只有 1、2、3、4、6 次对称的图形;正五边形之间必然留有空隙',
+  ctl: [['op', '对称要素', 0, 6, 1, v => OPS2[v].n]],
+  lesson: () => `<h3>② ${T('对称')}、${T('对称操作')}与${T('对称要素')}</h3>
+<p>对称是物体中相同部分的有规律重复;实现重复的动作(反伸、反映、旋转)叫对称操作,所凭借的点、面、线叫对称要素。</p>
+<div class="chain"><div>(1)${T('对称中心')} C:操作是<b>反伸</b>——任一点经过中心,在另一侧等距离处有对应点。晶面必然两两反向平行(图 2-5)。</div><div>(2)${T('对称面')} P:操作是<b>反映</b>,把图形分成互为镜像的两半(图 2-6)。立方体最多有 9 个对称面,记为 9P。</div><div>(3)${T('对称轴')} Lⁿ:操作是<b>旋转</b>,${T('基转角')} α = 360°/n。晶体中只能有 L¹、L²、L³、L⁴、L⁶(图 2-7)。</div></div>
+<p>为什么没有 5 次和高于 6 次的轴?对称轴要与晶体内部的空间格子相容:格子的面网必须能被平行多边形无隙铺满,而正五边形、正七边形……做不到(右图)。这正是“晶体中存在对称轴,必通过晶体的几何中心”且只能取这几种的原因。</p>`,
+  drawA(o) { drawOp(o); }, drawB(o) {
+    const g = o.g, W = o.w, H = o.h, n = [3, 4, 6, 5][Math.floor(P.t / 3) % 4], r = Math.min(W, H) * 0.12, cx = W / 2, cy = H / 2;
+    const polyAt = (x, y, rot, col) => { g.beginPath(); for (let i = 0; i <= n; i++) { const a = rot + i * TAU / n; const px = x + r * Math.cos(a), py = y + r * Math.sin(a); i ? g.lineTo(px, py) : g.moveTo(px, py); } g.fillStyle = col; g.globalAlpha = .35; g.fill(); g.globalAlpha = 1; g.strokeStyle = C.ink; g.lineWidth = 1.2; g.stroke(); };
+    const ap = r * Math.cos(PI / n); for (let i = 0; i < n; i++) { const a = i * TAU / n + PI / n; polyAt(cx + 2 * ap * Math.cos(a), cy + 2 * ap * Math.sin(a), a + PI + PI / n, n === 5 ? C.gap : C.c2); } polyAt(cx, cy, PI / n, C.accent);
+    txt(g, n === 5 ? '正五边形:拼不严,留下空隙 ⇒ 晶体中不可能有 L⁵' : `正${n}边形:可以无隙铺满平面`, W / 2, H * 0.92, n === 5 ? C.gap : C.c2, 13.5, 'center', 'middle', 700);
+  },
+  enter() { P.opT = 0; P.opK = 0; }, drag: rot3d, tick(dt) { autoRot(dt * 0.3); opTick(dt); }
+});
+function opTick(dt) { P.opT += dt; if (P.opT > 1.3) { P.opT = 0; P.opK++; if (P.opK > orbit(OPS2[P.op]).length + 1) P.opK = 0; } }
+function drawOp(o) {
+  const g = o.g, W = o.w, H = o.h, op = OPS2[P.op], pr = view(o, 0.33), pts = orbit(op), shown = Math.min(P.opK + 1, pts.length);
+  if (op.k === 'L' || op.k === 'Li') { line3(g, pr, [0, 0, -1.25], [0, 0, 1.25], C.ink, 2); const q = pr([0, 0, 1.3]); txt(g, op.n, q[0] + 6, q[1], C.ink, 15, 'left', 'middle', 700); }
+  const disk = []; for (let i = 0; i <= 48; i++) { const a = i / 48 * TAU; disk.push([Math.cos(a), Math.sin(a), 0]); }
+  if (op.k === 'P') poly3(g, pr, [[-1.2, -1.2, 0], [1.2, -1.2, 0], [1.2, 1.2, 0], [-1.2, 1.2, 0]], C.accent, C.accent, .18); else poly3(g, pr, disk, C.line, C.line, .25);
+  if (op.k === 'C' || op.k === 'Li') dot3(g, pr, [0, 0, 0], 4, C.gap);
+  for (let i = 1; i < shown; i++) { const a = pts[i - 1], b = pts[i];
+    if (op.k === 'L' || op.k === 'Li') { const r = applyOp({ k: 'L', n2: op.n2 }, a), arc = []; for (let s = 0; s <= 12; s++) { const ang = s / 12 * TAU / op.n2, c = Math.cos(ang), sn = Math.sin(ang); arc.push([a[0] * c - a[1] * sn, a[0] * sn + a[1] * c, a[2]]); } g.strokeStyle = C.c1; g.lineWidth = 1.4; g.beginPath(); arc.forEach((v, j) => { const p = pr(v); j ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); }); g.stroke(); if (op.k === 'Li') { dot3(g, pr, r, 3, C.muted); line3(g, pr, r, b, C.c3, 1.4, [4, 3]); } }
+    else line3(g, pr, a, b, C.c3, 1.4, [4, 3]); }
+  pts.slice(0, shown).forEach((v, i) => { dot3(g, pr, v, 8, i === 0 ? C.gap : v[2] >= 0 ? C.c2 : C.neg, '#fff'); const p = pr(v); txt(g, String(i + 1), p[0] + 9, p[1] - 9, C.ink, 12, 'left', 'middle', 700); });
+  txt(g, `${op.n}:共 ${pts.length} 个等效点(${op.k === 'L' || op.k === 'Li' ? `基转角 ${360 / op.n2}°` : op.k === 'C' ? '反伸' : '反映'})`, 12, 12, C.ink, 13.5, 'left', 'top', 700);
+  txt(g, '绿 = 上半空间,蓝 = 下半空间', 12, 32, C.muted, 12, 'left', 'top');
+  if (EQV[op.n] && shown >= pts.length) pill(g, EQV[op.n], W / 2, H - 18, C.accent, 'center', 13);
+}
+STEPS.push({
+  tab: ['③ 旋转反伸轴 L_iⁿ', '复合对称要素'],
+  aT: '旋转反伸轴:先绕轴转 360°/n,再对中心点反伸(图 2-9、2-10)', aS: '橙色弧 = 旋转,灰点 = 转完后的位置,紫虚线 = 反伸。绿/蓝 = 上/下半空间',
+  bT: '同一个起点在 Lⁿ 下的结果(对比)', bS: '只旋转不反伸,所有点都在同一高度',
+  ctl: [['op', '对称要素', 7, 11, 1, v => OPS2[v].n]],
+  lesson: () => `<h3>③ ${T('旋转反伸轴')} L_iⁿ</h3>
+<p>它由一根假想的直线和直线上一个定点构成;相应的操作是<b>绕轴旋转一定角度后,再对定点反伸</b>,两步合起来才使图形复原。有 L_i¹、L_i²、L_i³、L_i⁴、L_i⁶,基转角分别为 360°、180°、120°、90°、60°。</p>
+<div class="chain"><div>L_i¹:转 360°(等于没转)再反伸 ⇒ <b>= C</b></div><div>L_i²:转 180° 再反伸 ⇒ 点关于赤道面成镜像 ⇒ <b>= P</b>(P ⊥ 轴)</div><div>L_i³:转 120° 再反伸,6 次后复原 ⇒ <b>= L³ + C</b></div><div>L_i⁴:转 90° 再反伸,4 次后复原,上下交替 ⇒ <b>独立</b>,不能用其它要素代替</div><div>L_i⁶:转 60° 再反伸,6 次后复原 ⇒ <b>= L³ + P</b>(P ⊥ L³)</div></div>
+<p>结论:L_i¹ = C,L_i² = P,L_i³ = L³ + C,L_i⁴ = L_i⁴,L_i⁶ = L³ + P。所以真正需要单独列出的只有 L_i⁴ 和 L_i⁶(后者常用)。</p>`,
+  drawA(o) { if (P.op < 7) P.op = 10; drawOp(o); },
+  drawB(o) { const save = P.op; const k = P.op; const tmp = OPS2[k]; const opL = { n: 'L' + tmp.n.slice(3), k: 'L', n2: tmp.n2 }; const g = o.g, pr = view(o, 0.3), pts = orbit(opL); line3(g, pr, [0, 0, -1.2], [0, 0, 1.2], C.ink, 2); pts.forEach((v, i) => { dot3(g, pr, v, 7, i === 0 ? C.gap : C.c2, '#fff'); }); txt(g, `L${['', '¹', '²', '³', '⁴', '', '⁶'][tmp.n2]}:${pts.length} 个点,都在上半空间`, 12, 12, C.ink, 13, 'left', 'top', 700); P.op = save; },
+  enter() { if (P.op < 7) P.op = 10; P.opT = 0; P.opK = 0; }, drag: rot3d, tick(dt) { autoRot(dt * 0.3); opTick(dt); }
+});
+// ④ 立方体的对称要素
+const CUBE_AX = [ { n: '3L⁴(过对面中心)', list: [[1, 0, 0], [0, 1, 0], [0, 0, 1]], ang: PI / 2, col: 'c3' }, { n: '4L³(体对角线)', list: [[1, 1, 1], [1, 1, -1], [1, -1, 1], [-1, 1, 1]], ang: TAU / 3, col: 'c1' }, { n: '6L²(过对棱中点)', list: [[1, 1, 0], [1, -1, 0], [1, 0, 1], [1, 0, -1], [0, 1, 1], [0, 1, -1]], ang: PI, col: 'c2' } ];
+function rotAbout(v, ax, a) { const k = nrm(ax), c = Math.cos(a), s = Math.sin(a); return add(add(mul(v, c), mul(cross(k, v), s)), mul(k, dot(k, v) * (1 - c))); }
+STEPS.push({
+  tab: ['④ 立方体:3L⁴4L³6L²9PC', '对称型'],
+  aT: '立方体的全部对称要素(图 2-8)', aS: '选一类对称轴,看立方体绕其中一根转动后与原来重合(彩色面跟着转,便于看清)',
+  bT: '对称要素的组合规律', bS: '晶体中的对称要素不是任意组合的,只有 32 种组合(对称型)',
+  ctl: [['cubeAx', '显示/转动的对称轴', 0, 2, 1, v => CUBE_AX[v].n]],
+  btn: [['转一次', () => { P.rotT = 0.001; }]],
+  lesson: () => `<h3>④ 立方体的对称型与 32 种对称型</h3>
+<div class="chain"><div>立方体有:过相对面中心的 3 根 L⁴;过相对角顶的 4 根 L³(体对角线);过相对棱中点的 6 根 L²;3 个与面平行的对称面和 6 个过对角棱的对称面,共 9P;还有对称中心 C。</div><div class="q">立方体的对称型:3L⁴4L³6L²9PC</div></div>
+<p>对称要素组合的规律(举例):①L² 垂直于 Lⁿ,必有 n 个 L² 垂直于 Lⁿ(LⁿnL²);②偶次轴垂直于 P,交点必为 C(LⁿPC);③P 包含 Lⁿ,必有 n 个 P 包含 Lⁿ(LⁿnP)。晶体多面体中全部对称要素的组合叫${T('对称型')}(${T('点群')}),共 32 种(表 2-1)。</p>
+<div class="try"><b>试一试:</b>选“4L³”,点“转一次”:立方体绕体对角线转 120° 后完全复原,三种颜色的面互相换了位置。</div>`,
+  drawA(o) {
+    const g = o.g, pr0 = view(o, 0.25), A = CUBE_AX[P.cubeAx], ax = A.list[0];
+    const ang = P.rotT > 0 ? Math.min(1, P.rotT) * A.ang : 0;
+    const R = v => rotAbout(v, ax, ang), pr = v => pr0(R(v));
+    const faces = [[[1, 0, 0], C.c3], [[-1, 0, 0], C.c3], [[0, 1, 0], C.c1], [[0, -1, 0], C.c1], [[0, 0, 1], C.c2], [[0, 0, -1], C.c2]];
+    const fl = faces.map(([n, col]) => { const u = n[0] ? [0, 1, 0] : [1, 0, 0], w = cross(n, u), cs = [add(add(n, u), w), add(sub(n, u), w), sub(sub(n, u), w), sub(add(n, u), w)].map(v => mul(v, 0.6)); return { cs, col, d: pr(mul(n, 0.6))[2] }; }).sort((a, b) => a.d - b.d);
+    fl.forEach(f => poly3(g, pr, f.cs, f.col, C.ink, 0.28));
+    A.list.forEach((a, i) => { const u = mul(nrm(a), 1.25); line3(g, pr0, mul(u, -1), u, C[A.col], i === 0 ? 3 : 1.4, i === 0 ? [] : [5, 4]); });
+    dot3(g, pr0, [0, 0, 0], 4, C.gap);
+    txt(g, `${A.n}:共 ${A.list.length} 根,基转角 ${Math.round(A.ang * 180 / PI)}°;粗线是正在转动的那根`, 12, 12, C.ink, 13, 'left', 'top', 700);
+  },
+  drawB(o) {
+    const g = o.g, W = o.w, H = o.h, rows = [['3L⁴', 3, C.c3], ['4L³', 4, C.c1], ['6L²', 6, C.c2], ['9P', 9, C.accent], ['C', 1, C.gap]];
+    rows.forEach(([n, k, col], i) => { const y = H * (0.14 + i * 0.16); txt(g, n, W * 0.08, y, col, 18, 'left', 'middle', 700); for (let j = 0; j < k; j++) { g.fillStyle = col; g.globalAlpha = .7; g.fillRect(W * 0.28 + j * W * 0.07, y - 10, W * 0.055, 20); g.globalAlpha = 1; } });
+    txt(g, '共 23 个对称要素,组合成 1 个对称型', W / 2, H * 0.94, C.ink, 13, 'center', 'middle', 600);
+  },
+  drag: rot3d, tick(dt) { autoRot(dt * 0.5); if (P.rotT > 0) { P.rotT += dt / 1.3; if (P.rotT > 1.6) P.rotT = 0; } }
+});
+// ⑤ 晶族晶系与几何常数
+const SYS = [ ['立方(等轴)', '高级', '4 个 L³', 'a = b = c,α = β = γ = 90°', 'NaCl:3L⁴4L³6L²9PC', [1, 1, 1, 90, 90, 90]], ['六方', '中级', '唯一高次轴 L⁶ 或 L_i⁶', 'a = b ≠ c,α = β = 90°,γ = 120°', '磷灰石 L⁶PC', [1, 1, 1.6, 90, 90, 120]], ['四方', '中级', '唯一高次轴 L⁴ 或 L_i⁴', 'a = b ≠ c,α = β = γ = 90°', '黄铜矿 L_i⁴2L²2P', [1, 1, 1.5, 90, 90, 90]], ['三方', '中级', '唯一高次轴 L³ 或 L_i³', 'a = b = c,α = β = γ ≠ 90°', '方解石 L³3L²3PC', [1, 1, 1, 75, 75, 75]], ['正交(斜方)', '低级', 'L² 或 P 总数不少于 3', 'a ≠ b ≠ c,α = β = γ = 90°', '重晶石 3L²3PC', [0.8, 1.15, 1.45, 90, 90, 90]], ['单斜', '低级', 'L² 或 P 均不多于 1', 'a ≠ b ≠ c,α = γ = 90°,β ≠ 90°', '石膏 L²PC', [0.85, 1.15, 1.35, 90, 110, 90]], ['三斜', '低级', '只有 L¹ 或 C', 'a ≠ b ≠ c,α ≠ β ≠ γ ≠ 90°', '高岭石 L¹', [0.85, 1.1, 1.35, 78, 104, 96]] ];
+function basis(a, b, c, al, be, ga) { const A = al * PI / 180, B = be * PI / 180, G = ga * PI / 180; const va = [a, 0, 0], vb = [b * Math.cos(G), b * Math.sin(G), 0], cx = c * Math.cos(B), cy = c * (Math.cos(A) - Math.cos(B) * Math.cos(G)) / Math.sin(G), cz = Math.sqrt(Math.max(1e-6, c * c - cx * cx - cy * cy)); return [va, vb, [cx, cy, cz]]; }
+function classify(a, b, c, al, be, ga) { const e = (x, y) => Math.abs(x - y) < 0.02, r = x => e(x, 90); if (e(a, b) && e(b, c) && r(al) && r(be) && r(ga)) return 0; if (e(a, b) && r(al) && r(be) && e(ga, 120)) return 1; if (e(a, b) && r(al) && r(be) && r(ga)) return 2; if (e(a, b) && e(b, c) && e(al, be) && e(be, ga)) return 3; if (r(al) && r(be) && r(ga)) return 4; if (r(al) && r(ga)) return 5; return 6; }
+STEPS.push({
+  tab: ['⑤ 晶族、晶系与几何常数', '7 个晶系'],
+  aT: '单位平行六面体与晶体几何常数 a、b、c、α、β、γ(图 2-11、2-15)', aS: '调参数,看平行六面体的形状落在哪个晶系;可拖动旋转',
+  bT: '三个晶族、七个晶系的判断(由对称特点)', bS: '高亮 = 当前参数对应的晶系',
+  ctl: [['cA', 'a', 0.6, 1.6, 0.01, v => v.toFixed(2)], ['cB', 'b', 0.6, 1.6, 0.01, v => v.toFixed(2)], ['cC', 'c', 0.6, 1.8, 0.01, v => v.toFixed(2)], ['cAl', 'α = b∧c', 60, 120, 0.5, v => v + '°'], ['cBe', 'β = c∧a', 60, 120, 0.5, v => v + '°'], ['cGa', 'γ = a∧b', 60, 120, 0.5, v => v + '°']],
+  btn: SYS.map((s, i) => [s[0], () => { [P.cA, P.cB, P.cC, P.cAl, P.cBe, P.cGa] = s[5]; syncCtl(); }]),
+  lesson: () => `<h3>⑤ ${T('晶族')}、${T('晶系')}与${T('晶体几何常数')}</h3>
+<div class="chain"><div>按有无${T('高次轴')}(n &gt; 2)及其数目分 3 个晶族:<b>高级</b>(高次轴多于 1 个)、<b>中级</b>(只有 1 个)、<b>低级</b>(没有)。</div><div>再按对称特点分 7 个晶系(右图):立方;六方、四方、三方;正交、单斜、三斜。</div><div>${T('晶体定向')}:选 3 根${T('晶轴', '晶轴')} a、b、c(右手法则:c 轴上正下负,b 轴右正左负,a 轴前正后负),${T('轴角')} α = b∧c,β = c∧a,γ = a∧b;单位长度之比 a:b:c 是${T('轴率')}。选轴原则:优先选对称轴、对称面法线;尽量使轴角为 90°,轴长相等(表 2-2)。</div></div>
+<div class="tblw"><table class="ctab"><thead><tr><th>晶系</th><th>晶族</th><th>特征对称要素</th><th>几何常数</th><th>例</th></tr></thead><tbody>${SYS.map((s, i) => `<tr><td class="${i === this_sys() ? 'hl' : ''}">${s[0]}</td><td>${s[1]}</td><td>${s[2]}</td><td>${s[3]}</td><td>${s[4]}</td></tr>`).join('')}</tbody></table></div>`,
+  drawA(o) {
+    const g = o.g, [va, vb, vc] = basis(P.cA, P.cB, P.cC, P.cAl, P.cBe, P.cGa), cen = mul(add(add(va, vb), vc), -0.5), pr = view(o, 0.24);
+    drawCell(g, pr, va, vb, vc, cen, C.accent, 2);
+    const O = cen; [[va, 'a', C.c3], [vb, 'b', C.c1], [vc, 'c', C.c2]].forEach(([v, n, col]) => { const p = pr(O), q = pr(add(O, v)); arrow(g, p[0], p[1], q[0], q[1], col, 2.6); txt(g, n, q[0] + 6, q[1], col, 15, 'left', 'middle', 700); });
+    const s = SYS[this_sys()]; txt(g, `当前:${s[0]}晶系(${s[1]}晶族)`, 12, 12, C.accent, 15, 'left', 'top', 700); txt(g, s[3], 12, 34, C.ink, 13, 'left', 'top');
+  },
+  drawB(o) {
+    const g = o.g, W = o.w, H = o.h, cur = this_sys(), fam = [['高级晶族', [0]], ['中级晶族', [1, 2, 3]], ['低级晶族', [4, 5, 6]]];
+    fam.forEach(([n, list], i) => { const y = H * (0.16 + i * 0.3); g.fillStyle = C['surface-2']; g.fillRect(8, y - 18, W * 0.27, list.length * 34 + 8 > 60 ? 36 : 36); txt(g, n, 14, y, C.ink, 14, 'left', 'middle', 700);
+      list.forEach((k, j) => { const yy = y - 16 + j * 30, x = W * 0.34; g.fillStyle = k === cur ? C.accent : C['surface-2']; g.globalAlpha = k === cur ? .25 : 1; g.fillRect(x, yy - 12, W * 0.62, 26); g.globalAlpha = 1; g.strokeStyle = k === cur ? C.accent : C.line; g.strokeRect(x, yy - 12, W * 0.62, 26); txt(g, `${SYS[k][0]}:${SYS[k][2]}`, x + 8, yy + 1, k === cur ? C.accent : C.ink, 12.5, 'left', 'middle', k === cur ? 700 : 400); });
+      g.strokeStyle = C.line; g.beginPath(); g.moveTo(W * 0.28, y); g.lineTo(W * 0.34, y - 16 + (list.length - 1) * 15); g.stroke(); });
+  },
+  drag: rot3d, tick: autoRot
+});
+function this_sys() { return classify(P.cA, P.cB, P.cC, P.cAl, P.cBe, P.cGa); }
+// ⑥ 14 种布拉维格子
+const BRAV = [ ['立方 P', 0, 'P'], ['立方 I', 0, 'I'], ['立方 F', 0, 'F'], ['四方 P', 2, 'P'], ['四方 I', 2, 'I'], ['正交 P', 4, 'P'], ['正交 C', 4, 'C'], ['正交 I', 4, 'I'], ['正交 F', 4, 'F'], ['六方 P', 1, 'P'], ['三方 R', 3, 'P'], ['单斜 P', 5, 'P'], ['单斜 C', 5, 'C'], ['三斜 P', 6, 'P'] ];
+const CENT = { P: [], I: [[.5, .5, .5]], C: [[.5, .5, 0], [.5, .5, 1]], F: [[.5, .5, 0], [.5, .5, 1], [.5, 0, .5], [.5, 1, .5], [0, .5, .5], [1, .5, .5]] };
+STEPS.push({
+  tab: ['⑥ 14 种布拉维格子', 'P · C · I · F'],
+  aT: '14 种布拉维格子(图 2-16)', aS: '用滑块逐个查看;红点 = 角顶结点,紫点 = 附加结点。可拖动旋转',
+  bT: '为什么没有“四方底心”?', bS: '四方 C 格子(黑)里可以取出一个更小的四方 P 格子(红,旋转 45°)——按“体积最小”原则,它不是新格子',
+  ctl: [['bv', '布拉维格子', 0, 13, 1, v => BRAV[v][0]]],
+  lesson: () => { const [n, s, c] = BRAV[P.bv]; return `<h3>⑥ 14 种${T('布拉维格子')}</h3>
+<p>按单位平行六面体的选取原则,可从空间点阵中划出 14 种格子(布拉维,1848)。按结点分布分 4 种类型:</p>
+<div class="chain"><div>${T('原始格子')} P:结点只在 8 个角顶,每个晶系都有;</div><div>${T('底心格子')} C(或 A、B):角顶 + 一对平行面的中心;</div><div>${T('体心格子')} I:角顶 + 体中心;</div><div>${T('面心格子')} F:角顶 + 6 个面中心。</div></div>
+<p>7 个晶系 × 4 种类型 = 28,但其中很多重复或破坏对称:例如四方 C 可以换成更小的四方 P(右图),四方 F 可以换成四方 I,立方 C 会破坏立方的 4L³ 对称……去掉后只剩 14 种:立方 P、I、F;四方 P、I;正交 P、C、I、F;六方 P;三方 R;单斜 P、C;三斜 P。</p>
+<p><b>当前</b>:${n},属于${SYS[s][0]}晶系,${SYS[s][3]}。每个晶胞含结点数:P 为 1,C 为 2,I 为 2,F 为 4。</p>`; },
+  drawA(o) {
+    const g = o.g, [n, s, c] = BRAV[P.bv], [va, vb, vc] = basis(...SYS[s][5]), cen = mul(add(add(va, vb), vc), -0.5), pr = view(o, 0.24);
+    const cs = drawCell(g, pr, va, vb, vc, cen, C.ink, 1.8);
+    const fr = f => add(cen, add(add(mul(va, f[0]), mul(vb, f[1])), mul(vc, f[2])));
+    if (s === 1) { // 六方:画出六方柱的参考
+      const hexP = []; for (let i = 0; i < 6; i++) { const a = i * PI / 3; hexP.push([Math.cos(a), Math.sin(a), 0]); } const o2 = [cen[0] + 0, cen[1] + 0, cen[2]]; const off = add(cen, [0, 0, 0]);
+      g.globalAlpha = .4; for (let i = 0; i < 6; i++) { const a = add(add(off, va), hexP[i]), b = add(add(off, va), hexP[(i + 1) % 6]); line3(g, pr, add(a, [-va[0], 0, 0]), add(b, [-va[0], 0, 0]), C.muted, 1, [3, 3]); line3(g, pr, add(add(a, vc), [-va[0], 0, 0]), add(add(b, vc), [-va[0], 0, 0]), C.muted, 1, [3, 3]); } g.globalAlpha = 1; }
+    cs.forEach(v => dot3(g, pr, v, 6, C.gap, '#fff')); CENT[c].forEach(f => dot3(g, pr, fr(f), 6.5, C.accent, '#fff'));
+    txt(g, n, 12, 12, C.accent, 18, 'left', 'top', 700); txt(g, `${SYS[s][0]}晶系 · ${{ P: '原始格子', I: '体心格子', C: '底心格子', F: '面心格子' }[c]}`, 12, 38, C.ink, 13, 'left', 'top');
+  },
+  drawB(o) {
+    const g = o.g, W = o.w, H = o.h, s = Math.min(W, H) / 4.2, cx = W / 2, cy = H / 2;
+    for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) { g.fillStyle = C.ink; g.beginPath(); g.arc(cx + i * s, cy + j * s, 4, 0, TAU); g.fill(); if (i < 2 && j < 2) { g.fillStyle = C.accent; g.beginPath(); g.arc(cx + (i + .5) * s, cy + (j + .5) * s, 4, 0, TAU); g.fill(); } }
+    g.strokeStyle = C.ink; g.lineWidth = 2; g.strokeRect(cx - s, cy - s, 2 * s, 2 * s);
+    const ph = (Math.sin(P.t) + 1) / 2; g.strokeStyle = C.gap; g.lineWidth = 2.4; g.globalAlpha = .3 + .7 * ph; g.beginPath(); g.moveTo(cx, cy - s); g.lineTo(cx + s, cy); g.lineTo(cx, cy + s); g.lineTo(cx - s, cy); g.closePath(); g.stroke(); g.globalAlpha = 1;
+    txt(g, '俯视图(c 轴垂直纸面):黑 = 四方 C,面积 2;红 = 四方 P,面积 1', W / 2, H - 10, C.ink, 12, 'center', 'bottom', 600);
+  },
+  drag: rot3d, tick: autoRot
+});
+// ⑦ 单位平行六面体选取原则(图 2-13)
+const CELLS = [ { n: '1:带心矩形', pts: [[0, 0], [2, 0], [2, 2], [0, 2]], rules: [1, 1, 0, 1], ok: true }, { n: '2:原始菱形', pts: [[0, 0], [1, 1], [0, 2], [-1, 1]], rules: [1, 0, 1, 1] }, { n: '3:大矩形', pts: [[0, 0], [4, 0], [4, 2], [0, 2]], rules: [1, 1, 0, 0] }, { n: '4:斜平行四边形', pts: [[0, 0], [2, 0], [3, 1], [1, 1]], rules: [0, 0, 1, 1] }, { n: '5:斜平行四边形', pts: [[0, 0], [1, 1], [1, 3], [0, 2]], rules: [0, 0, 1, 1] }, { n: '6:斜平行四边形', pts: [[0, 0], [3, 1], [4, 3], [1, 2]], rules: [0, 0, 0, 0] } ];
+STEPS.push({
+  tab: ['⑦ 单位平行六面体的选取', '四条原则'],
+  aT: '一个具有 L²2P 对称的平面点阵(图 2-13):可以划出许多种平行四边形', aS: '用滑块逐个检查;只有 1 号满足全部原则',
+  bT: '四条选取原则的逐条检查', bS: '✓ 满足,✗ 不满足(按顺序优先)',
+  ctl: [['cell', '候选平行四边形', 0, 5, 1, v => CELLS[v].n]],
+  lesson: () => `<h3>⑦ 怎样从点阵中选出单位平行六面体</h3>
+<div class="chain"><div>(1)所选平行六面体应能反映整个空间格子的对称性;</div><div>(2)在不违反对称性的前提下,棱之间的直角应最多;</div><div>(3)满足上述条件下,体积应最小;</div><div>(4)对称性规定棱间交角不为直角时,应选结点间距小的行列作棱,且棱间交角接近直角。</div></div>
+<p>图 2-13:4、5、6 不反映 L²2P 对称(违反第 1 条);2 满足对称、面积最小,但没有直角(违反第 2 条);1 满足对称且有直角,虽然面积不是最小,仍选 1 作为基本单位——这就是带心格子存在的原因。</p>`,
+  drawA(o) {
+    const g = o.g, W = o.w, H = o.h, s = Math.min(W / 11, H / 6.5), cx = W / 2 - s * 2, cy = H / 2 + s, X = x => cx + x * s, Y = y => cy - y * s;
+    for (let i = -6; i <= 8; i++) for (let j = -4; j <= 5; j++) if ((i + j) % 2 === 0) { const x = X(i), y = Y(j); if (x > 0 && x < W && y > 0 && y < H) { g.fillStyle = C.ink; g.beginPath(); g.arc(x, y, 4, 0, TAU); g.fill(); } }
+    g.strokeStyle = C.muted; g.setLineDash([5, 4]); g.lineWidth = 1; g.beginPath(); g.moveTo(X(1), 0); g.lineTo(X(1), H); g.moveTo(0, Y(1)); g.lineTo(W, Y(1)); g.stroke(); g.setLineDash([]); txt(g, '对称面 P', X(1) + 4, 10, C.muted, 11, 'left', 'top');
+    CELLS.forEach((c, i) => { if (i !== P.cell) return; g.beginPath(); c.pts.forEach((p, k) => k ? g.lineTo(X(p[0]), Y(p[1])) : g.moveTo(X(p[0]), Y(p[1]))); g.closePath(); g.fillStyle = c.ok ? C.c2 : C.accent; g.globalAlpha = .25; g.fill(); g.globalAlpha = 1; g.strokeStyle = c.ok ? C.c2 : C.accent; g.lineWidth = 2.5; g.stroke(); });
+    txt(g, CELLS[P.cell].n, 12, 12, CELLS[P.cell].ok ? C.c2 : C.accent, 15, 'left', 'top', 700);
+  },
+  drawB(o) {
+    const g = o.g, W = o.w, H = o.h, c = CELLS[P.cell], R = ['① 反映点阵的对称性', '② 直角尽量多', '③ 体积尽量小', '④ 棱短、交角近直角'];
+    let failed = false; R.forEach((r, i) => { const y = H * (0.15 + i * 0.17), ok = c.rules[i]; const col = failed ? C.muted : ok ? C.c2 : C.gap; txt(g, r, W * 0.08, y, col, 15, 'left', 'middle', 600); txt(g, failed ? '(不再比较)' : ok ? '✓' : '✗', W * 0.82, y, col, 20, 'center', 'middle', 700); if (!ok && !failed) failed = true; });
+    txt(g, c.ok ? '⇒ 选它作为基本单位' : '⇒ 不选', W / 2, H * 0.88, c.ok ? C.c2 : C.gap, 16, 'center', 'middle', 700);
+  }
+});
+// ⑧ 微观对称要素
+STEPS.push({
+  tab: ['⑧ 微观对称要素与空间群', '滑移面 · 螺旋轴'],
+  aT: '晶体内部特有的对称要素', aS: '用滑块切换:平移轴、滑移面、螺旋轴 2₁、3₁、3₂、4₁',
+  bT: 'NaCl 的空间群 Fm3m 是什么意思', bS: '',
+  ctl: [['micro', '微观对称要素', 0, 5, 1, v => ['平移轴', '滑移面(a 滑移)', '2₁ 螺旋轴', '3₁ 螺旋轴(右旋)', '3₂ 螺旋轴(左旋)', '4₁ 螺旋轴'][v]]],
+  lesson: () => `<h3>⑧ 微观对称要素与${T('空间群')}</h3>
+<p>晶体内部是无限的周期结构,除 C、P、Lⁿ、L_iⁿ 外,还有带“平移”的对称要素:</p>
+<div class="chain"><div>(1)${T('平移轴')}:沿直线移动一定距离后图形复原,最小移距 T 就是结点间距。</div><div>(2)${T('滑移面')}:先对平面反映,再沿平行于平面的方向平移(a、b、c 滑移面移 ½T;n 滑移面沿对角线移;d 滑移面移 ¼ 对角线)(图 2-17)。宏观上表现为对称面。</div><div>(3)${T('螺旋轴')}:先绕轴旋转,再沿轴平移 sT/n(s &lt; n)。有 2₁;3₁、3₂;4₁、4₂、4₃;6₁…6₅,共 11 种(图 2-18、2-19)。宏观上表现为对称轴。</div></div>
+<p>晶体内部全部对称要素的组合叫空间群,共 <b>230 种</b>。空间群符号 = 布拉维格子类型 + 对称要素。例:NaCl 的 Fm3m(全写 F 4/m 3̄ 2/m):F 面心格子;4/m 表示每个 4 次轴垂直方向有对称面(3L⁴ + 3P);3̄ 即 L_i³ = L³ + C;2/m 表示 6 个 L² 各有垂直的对称面(6L² + 6P)。合起来正是 3L⁴4L³6L²9PC。</p>`,
+  drawA(o) {
+    const g = o.g, W = o.w, H = o.h, m = P.micro, t = (P.t * 0.5) % 1;
+    const foot = (x, y, s, flip, col, a = 0) => { g.save(); g.translate(x, y); g.rotate(a); g.scale(1, flip ? -1 : 1); g.fillStyle = col; g.beginPath(); g.ellipse(0, 0, s * 0.5, s * 0.22, 0.2, 0, TAU); g.fill(); g.beginPath(); g.arc(s * 0.55, -s * 0.12, s * 0.12, 0, TAU); g.fill(); g.restore(); };
+    if (m <= 1) { const T0 = W / 6, y = H / 2; g.strokeStyle = C.accent; g.setLineDash([6, 4]); g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); g.setLineDash([]);
+      for (let i = -1; i < 8; i++) { const x = (i + 0.3) * T0 + (m === 0 ? t * T0 : 0); if (m === 0) foot(x, y - 30, 40, false, C.c1); else { const up = i % 2 === 0; foot(x * 0.5 + (i) * T0 * 0.5 + t * T0 / 2, y + (up ? -30 : 30), 40, !up, up ? C.c1 : C.c2); } }
+      txt(g, m === 0 ? '平移 T 后图形复原' : '反映(上下翻转)+ 平移 ½T 后复原:像左右脚交替的脚印', 12, 12, C.ink, 13.5, 'left', 'top', 700); }
+    else { const n = [2, 3, 3, 4][m - 2], s = [1, 1, 2, 1][m - 2], sign = m === 4 ? -1 : 1, pr = view(o, 0.3), steps = n * 2 + 1;
+      line3(g, pr, [0, 0, -1.3], [0, 0, 1.3], C.ink, 2);
+      const pts = []; for (let i = 0; i < steps; i++) { const a = i * TAU / n * (m === 4 ? 1 : 1), z = -1.1 + i * (s / n) * 1.1 * (m === 4 ? 1 : 1); pts.push([0.75 * Math.cos(sign * i * TAU / n), 0.75 * Math.sin(sign * i * TAU / n), -1.1 + i * 1.1 * s / n]); }
+      const helix = []; for (let i = 0; i <= 200; i++) { const f = i / 200 * (steps - 1); helix.push([0.75 * Math.cos(sign * f * TAU / n), 0.75 * Math.sin(sign * f * TAU / n), -1.1 + f * 1.1 * s / n]); }
+      g.strokeStyle = C.c1; g.lineWidth = 1.4; g.globalAlpha = .6; g.beginPath(); helix.forEach((v, i) => { const p = pr(v); i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); }); g.stroke(); g.globalAlpha = 1;
+      pts.forEach((v, i) => { if (v[2] > 1.25) return; dot3(g, pr, v, 8, C.accent, '#fff'); const p = pr(v); txt(g, String(i + 1), p[0] + 9, p[1], C.ink, 11, 'left'); });
+      txt(g, `${['2₁', '3₁', '3₂', '4₁'][m - 2]}:每转 ${360 / n}° 沿轴平移 ${s}T/${n}${m === 4 ? '(看起来像左旋)' : ''}`, 12, 12, C.ink, 13.5, 'left', 'top', 700); }
+  },
+  drawB(o) {
+    const g = o.g, W = o.w, H = o.h, parts = [['F', '面心格子', C.gap], ['4/m', '3L⁴ + 3P', C.c3], ['3̄', '4L_i³ = 4L³ + C', C.c1], ['2/m', '6L² + 6P', C.c2]];
+    parts.forEach(([s2, d, col], i) => { const x = W * (0.13 + i * 0.25); txt(g, s2, x, H * 0.32, col, 32, 'center', 'middle', 700); txt(g, d, x, H * 0.52, C.ink, 12.5, 'center', 'middle', 600); });
+    txt(g, '合计 = 3L⁴4L³6L²9PC(立方晶系最高对称)', W / 2, H * 0.75, C.accent, 14, 'center', 'middle', 700); txt(g, '简写 Fm3m', W / 2, H * 0.88, C.muted, 13, 'center', 'middle');
+  },
+  drag: rot3d, tick: autoRot
+});
+// ⑨ 晶面指数
+STEPS.push({
+  tab: ['⑨ 晶面指数 (hkl)', '截距 → 倒数 → 互质'],
+  aT: '求晶面指数:截距系数 p、q、r → 倒数比 → 最小整数(图 2-20、2-21)', aS: '可拖动旋转。截距 0 表示平行于该轴(∞)。负指数在数字上方加横线',
+  bT: '同一晶面族 {hkl} 中的等价晶面(立方晶系)', bS: '原子排列完全相同,只是方位不同',
+  ctl: [['p', '在 x 轴上的截距系数 p(0 = ∞)', -3, 3, 0.5, v => v === 0 ? '∞' : v], ['q', '在 y 轴上的截距系数 q', -3, 3, 0.5, v => v === 0 ? '∞' : v], ['r', '在 z 轴上的截距系数 r', -3, 3, 0.5, v => v === 0 ? '∞' : v]],
+  btn: [['(100)', () => setInt(1, 0, 0)], ['(110)', () => setInt(1, 1, 0)], ['(111)', () => setInt(1, 1, 1)], ['(1̄11)', () => setInt(-1, 1, 1)], ['(123)', () => setInt(1, 1 / 2, 1 / 3)], ['(423)', () => setInt(0.5, 1, 2 / 3)]],
+  lesson: () => { const [h, k, l, steps] = hklFrom(); return `<h3>⑨ ${T('晶面指数')}(密勒指数)</h3>
+<div class="chain"><div>(1)选晶轴 x、y、z,单位为晶胞边长 a、b、c;坐标原点不能在待求晶面上;</div><div>(2)求晶面在三轴上的截距 pa、qb、rc,截距系数 p、q、r;</div><div>(3)取倒数 1/p : 1/q : 1/r;</div><div>(4)化成最小整数比 h : k : l,去掉比例号写成 (hkl)。</div></div>
+<p><b>当前</b>:${steps}</p>
+<ul><li>晶面平行于某轴,截距为 ∞,倒数为 0,如 (100)、(110)。</li><li>截距为负,指数上加横线,如 (1̄10)。</li><li>(hkl) 代表一组相互平行的晶面;指数同时变号代表同一组晶面。</li><li>原子排列相同、方位不同的晶面组成${T('晶面族')} {hkl};由对称联系起来的晶面组成${T('单形')}。例如立方体 {100} 包括 6 个面,八面体 {111} 包括 8 个面。</li></ul>
+<p>例(书中):截距 1/2、1、2/3 ⇒ 倒数 2 : 1 : 3/2 = 4 : 2 : 3 ⇒ (423)。</p>`; },
+  drawA(o) {
+    const g = o.g, [h, k, l] = hklFrom(), pr0 = view(o, 0.24), sh = [-0.5, -0.5, -0.5], pr = v => pr0(add(v, sh));
+    drawCell(g, pr, [1, 0, 0], [0, 1, 0], [0, 0, 1], [0, 0, 0], C.ink, 1.4);
+    if (h || k || l) { const pts = planePoly(h, k, l); if (pts.length >= 3) poly3(g, pr, pts, C.accent, C.accent, .4); }
+    const ori = [h < 0 ? 1 : 0, k < 0 ? 1 : 0, l < 0 ? 1 : 0]; dot3(g, pr, ori, 6, C.gap, '#fff'); const q0 = pr(ori); txt(g, '原点 O', q0[0] + 8, q0[1] + 10, C.gap, 12, 'left', 'top', 600);
+    [[1, 0, 0, 'x'], [0, 1, 0, 'y'], [0, 0, 1, 'z']].forEach(([a, b, c, n]) => { const e = add(ori, [a * 1.4 * (ori[0] && a ? -1 : 1), b * 1.4 * (ori[1] && b ? -1 : 1), c * 1.4 * (ori[2] && c ? -1 : 1)]); const p = pr(ori), q = pr(e); arrow(g, p[0], p[1], q[0], q[1], C.muted, 1.2); txt(g, n, q[0] + 4, q[1], C.muted, 12, 'left'); });
+    txt(g, `(${idx(h, k, l)})`, 12, 12, C.accent, 24, 'left', 'top', 700);
+  },
+  drawB(o) {
+    const g = o.g, W = o.w, H = o.h, [h, k, l] = hklFrom(), fam = cubicFamily(h, k, l);
+    txt(g, `{${idx(...[h, k, l].map(Math.abs).sort((a, b) => b - a))}} 共 ${fam.length} 个面(含正负)`, 12, 12, C.ink, 14, 'left', 'top', 700);
+    const cols = 4, cw = W / cols; fam.slice(0, 48).forEach((f, i) => { const x = (i % cols) * cw + 14, y = 44 + Math.floor(i / cols) * 22; if (y > H - 10) return; txt(g, `(${idx(...f)})`, x, y, C.accent, 13, 'left', 'top', 600); });
+  },
+  drag: rot3d, tick: autoRot
+});
+function setInt(a, b, c) { P.p = a; P.q = b; P.r = c; syncCtl(); refreshLesson && refreshLesson(); }
+function hklFrom() { const inv = x => x === 0 ? 0 : 1 / x; let a = inv(P.p), b = inv(P.q), c = inv(P.r); if (!a && !b && !c) return [0, 0, 0, '三个截距都是 ∞,不是晶面']; let best = null; for (let m = 1; m <= 12; m++) { const v = [a * m, b * m, c * m]; if (v.every(x => Math.abs(x - Math.round(x)) < 1e-6)) { best = v.map(Math.round); break; } } if (!best) best = [a, b, c].map(x => Math.round(x * 6)); const gg = gcd3(...best); best = best.map(x => x / gg);
+  const f = x => x === 0 ? '∞' : (Number.isInteger(x) ? x : x.toFixed(2)); const fi = x => x === 0 ? '0' : (Number.isInteger(1 / x) ? (1 / x) : (1 / x).toFixed(3));
+  return [...best, `截距系数 ${f(P.p)}、${f(P.q)}、${f(P.r)} ⇒ 倒数 ${fi(P.p)} : ${fi(P.q)} : ${fi(P.r)} ⇒ 最小整数比 ${best.join(' : ')} ⇒ (${idx(...best)})`]; }
+function cubicFamily(h, k, l) { const out = [], s = new Set(); const v = [h, k, l]; const perms = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]]; for (const p of perms) for (const sx of [1, -1]) for (const sy of [1, -1]) for (const sz of [1, -1]) { const f = [v[p[0]] * sx, v[p[1]] * sy, v[p[2]] * sz], key = f.join(','); if (!s.has(key)) { s.add(key); out.push(f); } } return out; }
+// ⑩ 晶向指数
+STEPS.push({
+  tab: ['⑩ 晶向指数 [uvw]', '过原点作平行线'],
+  aT: '求晶向指数:过原点作平行于该晶向的直线,取线上一点的坐标比(图 2-23、2-24)', aS: '紫色箭头 = 晶向 [uvw];半透明面 = 指数相同的晶面 (hkl)。立方晶系中 [hkl] ⊥ (hkl)',
+  bT: '同一晶向族 ⟨uvw⟩ 中的晶向(立方晶系)', bS: '',
+  ctl: [['u', 'u', -3, 3, 1, v => v], ['v', 'v', -3, 3, 1, v => v], ['w', 'w', -3, 3, 1, v => v]],
+  btn: [['[100]', () => setUVW(1, 0, 0)], ['[110]', () => setUVW(1, 1, 0)], ['[111]', () => setUVW(1, 1, 1)], ['[112]', () => setUVW(1, 1, 2)], ['[1̄10]', () => setUVW(-1, 1, 0)], ['[123]', () => setUVW(1, 2, 3)]],
+  lesson: () => { const g0 = gcd3(P.u, P.v, P.w); return `<h3>⑩ ${T('晶向指数')}</h3>
+<div class="chain"><div>(1)选坐标系,轴单位为 a、b、c;</div><div>(2)过原点作直线平行于待求晶向 AB;</div><div>(3)在直线上任取一点 P,求出坐标 xa、yb、zc;</div><div>(4)xa/a : yb/b : zc/c = u : v : w 化为最小整数,写成 [uvw]。</div></div>
+<p>例(书中):P 点坐标 a/6、b/3、c/2 ⇒ 1/6 : 1/3 : 1/2 = 1 : 2 : 3 ⇒ [123]。</p>
+<ul><li>晶向有正负之分:[102] 与 [1̄02̄] 方向相反。</li><li>平行于 a、b、c 轴的晶向分别是 [100]、[010]、[001]。</li><li>原子排列相同、方位不同的晶向组成${T('晶向族')} ⟨uvw⟩。</li><li><b>立方晶系中</b>,指数相同的晶向与晶面互相垂直:[hkl] ⊥ (hkl)(补充,其它晶系一般不成立)。</li></ul>
+${g0 > 1 ? `<p style="color:var(--gap)">当前 [${P.u}${P.v}${P.w}] 有公约数 ${g0},应化简为 [${idx(P.u / g0, P.v / g0, P.w / g0)}]。</p>` : ''}`; },
+  drawA(o) {
+    const g = o.g, pr0 = view(o, 0.24), sh = [-0.5, -0.5, -0.5], pr = v => pr0(add(v, sh)), v = [P.u, P.v, P.w];
+    drawCell(g, pr, [1, 0, 0], [0, 1, 0], [0, 0, 1], [0, 0, 0], C.ink, 1.4);
+    if (!(P.u || P.v || P.w)) return; const m = Math.max(...v.map(Math.abs)), ori = v.map(x => x < 0 ? 1 : 0), end = add(ori, mul(v, 1 / m));
+    const pts = planePoly(P.u, P.v, P.w); if (pts.length >= 3) poly3(g, pr, pts, C.c2, C.c2, .18);
+    const p = pr(ori), q = pr(end); arrow(g, p[0], p[1], q[0], q[1], C.accent, 3.2); dot3(g, pr, ori, 5, C.gap); dot3(g, pr, end, 5, C.accent);
+    txt(g, `[${idx(...v)}]`, 12, 12, C.accent, 24, 'left', 'top', 700); txt(g, `终点坐标 (${end.map(x => +x.toFixed(2)).join(', ')}),起点 (${ori.join(', ')})`, 12, 44, C.ink, 12.5, 'left', 'top');
+  },
+  drawB(o) { const g = o.g, W = o.w, H = o.h, fam = cubicFamily(P.u, P.v, P.w); txt(g, `⟨${idx(...[P.u, P.v, P.w].map(Math.abs).sort((a, b) => b - a))}⟩ 共 ${fam.length} 个晶向`, 12, 12, C.ink, 14, 'left', 'top', 700); const cw = W / 4; fam.forEach((f, i) => { const x = (i % 4) * cw + 14, y = 44 + Math.floor(i / 4) * 22; if (y > H - 10) return; txt(g, `[${idx(...f)}]`, x, y, C.accent, 13, 'left', 'top', 600); }); },
+  drag: rot3d, tick: autoRot
+});
+function setUVW(a, b, c) { P.u = a; P.v = b; P.w = c; syncCtl(); }
+// ⑪ 六方四轴指数
+const HEXPL = [[0, 0, 1, '(0001) 底面'], [1, 0, 0, '(101̄0) 柱面'], [1, 1, 0, '(112̄0) 柱面'], [1, 0, 1, '(101̄1) 锥面'], [1, -1, 0, '(11̄00)']];
+STEPS.push({
+  tab: ['⑪ 六方四轴指数 (hkil)', 'i = −(h + k)'],
+  aT: '六方晶体的四轴定向:a₁、a₂、a₃ 互成 120°,加 c 轴(图 2-12、2-25)', aS: '输入 h、k、l,自动算出 i 并画出晶面;可拖动旋转',
+  bT: '三轴晶向指数 [UVW] ↔ 四轴 [uvtw] 换算(式 2-1)', bS: '',
+  ctl: [['H4', 'h', -2, 2, 1, v => v], ['K4', 'k', -2, 2, 1, v => v], ['L4', 'l', -2, 2, 1, v => v], ['U3', '三轴晶向 U', -2, 2, 1, v => v], ['V3', '三轴晶向 V', -2, 2, 1, v => v], ['W3', '三轴晶向 W', -2, 2, 1, v => v]],
+  lesson: () => { const h = P.H4, k = P.K4, l = P.L4, i = -(h + k); return `<h3>⑪ 六方晶系的${T('四轴定向')}与四轴指数</h3>
+<div class="chain"><div>六方(和三方)晶系可用三轴定向,但用三轴时,同一晶面族中的等价晶面指数“看不出来”是一家,如 (100) 与 (1̄10)。改用 4 根轴:3 根水平轴 a₁、a₂、a₃ 互成 120°,加垂直的 c 轴。</div><div>晶面指数 (hkil) 的求法与三轴相同(截距倒数比),但 4 个指数中只有 3 个独立:</div><div class="q">h + k + i = 0</div><div>这样 {101̄0} = (101̄0)+(1̄100)+(011̄0)+(1̄010)+(11̄00)+(01̄10),一眼就能看出是同一族。</div><div>晶向指数 [uvtw] 也有 u + v + t = 0。与三轴指数 [UVW] 的换算:</div><div class="q">u = (2U − V)/3,v = (2V − U)/3,t = −(U + V)/3,w = W<small>(2-1)</small></div></div>
+<p><b>当前晶面</b>:(${idx(h, k, i, l)}),验证 h + k + i = ${h} + ${k} + ${i} = 0。</p>`; },
+  drawA(o) {
+    const g = o.g, cr = 1.63, a1 = [1, 0, 0], a2 = [-0.5, Math.sqrt(3) / 2, 0], a3 = [-0.5, -Math.sqrt(3) / 2, 0], cz = [0, 0, cr], pr0 = view(o, 0.22), pr = v => pr0(add(v, [0, 0, -cr / 2]));
+    const hex = []; for (let j = 0; j < 6; j++) { const a = j * PI / 3; hex.push([Math.cos(a), Math.sin(a), 0]); }
+    for (let j = 0; j < 6; j++) { line3(g, pr, hex[j], hex[(j + 1) % 6], C.ink, 1.4); line3(g, pr, add(hex[j], cz), add(hex[(j + 1) % 6], cz), C.ink, 1.4); line3(g, pr, hex[j], add(hex[j], cz), C.ink, 1); }
+    [[a1, 'a₁', C.c3], [a2, 'a₂', C.c1], [a3, 'a₃', C.c2], [[0, 0, cr * 1.2], 'c', C.muted]].forEach(([v, n, col]) => { const p = pr([0, 0, 0]), q = pr(mul(v, 1.35)); arrow(g, p[0], p[1], q[0], q[1], col, 2); txt(g, n, q[0] + 5, q[1], col, 14, 'left', 'middle', 700); });
+    const h = P.H4, k = P.K4, l = P.L4; if (!(h || k || l)) return;
+    // 晶面 h x1 + k x2 + l z' = 1(x1,x2 为 a1,a2 坐标,z' = z/c);在六方柱内裁剪:对柱的各边求交点
+    const toLat = v => { const x2 = v[1] / (Math.sqrt(3) / 2), x1 = v[0] + 0.5 * x2; return [x1, x2, v[2] / cr]; }, f = v => { const L = toLat(v); return h * L[0] + k * L[1] + l * L[2] - 1; };
+    const edges = []; for (let j = 0; j < 6; j++) { edges.push([hex[j], hex[(j + 1) % 6]], [add(hex[j], cz), add(hex[(j + 1) % 6], cz)], [hex[j], add(hex[j], cz)]); }
+    const pts = []; edges.forEach(([A, B]) => { const fa = f(A), fb = f(B); if (Math.abs(fa) < 1e-9) pts.push(A); if (fa * fb < 0) pts.push(add(A, mul(sub(B, A), fa / (fa - fb)))); });
+    const uq = []; pts.forEach(p => { if (!uq.some(q => len(sub(p, q)) < 1e-6)) uq.push(p); });
+    if (uq.length >= 3) { const cen = mul(uq.reduce((s, p) => add(s, p), [0, 0, 0]), 1 / uq.length), n = nrm(cross(sub(uq[1], uq[0]), sub(uq[2], uq[0]))), u = nrm(sub(uq[0], cen)), w = cross(n, u); uq.sort((p, q) => Math.atan2(dot(sub(p, cen), w), dot(sub(p, cen), u)) - Math.atan2(dot(sub(q, cen), w), dot(sub(q, cen), u))); poly3(g, pr, uq, C.accent, C.accent, .4); }
+    txt(g, `(${idx(h, k, -(h + k), l)})`, 12, 12, C.accent, 24, 'left', 'top', 700);
+    txt(g, `截距:a₁ ${h ? '1/' + h : '∞'},a₂ ${k ? '1/' + k : '∞'},a₃ ${h + k ? '1/' + (-(h + k)) : '∞'},c ${l ? '1/' + l : '∞'}`, 12, 44, C.ink, 12.5, 'left', 'top');
+  },
+  drawB(o) {
+    const g = o.g, W = o.w, H = o.h, U = P.U3, V = P.V3, Wd = P.W3; let u = (2 * U - V) / 3, v = (2 * V - U) / 3, t = -(U + V) / 3, w = Wd; let m = 1; for (; m <= 6; m++) if ([u, v, t, w].every(x => Math.abs(x * m - Math.round(x * m)) < 1e-9)) break; let iv = [u, v, t, w].map(x => Math.round(x * m)); const gg = gcd(gcd(gcd(Math.abs(iv[0]), Math.abs(iv[1])), Math.abs(iv[2])), Math.abs(iv[3])) || 1; iv = iv.map(x => x / gg);
+    const lines = [['三轴晶向', `[${idx(U, V, Wd)}]`], ['u = (2U − V)/3', u.toFixed(3)], ['v = (2V − U)/3', v.toFixed(3)], ['t = −(U + V)/3', t.toFixed(3)], ['w = W', String(w)], ['化为最小整数', `[${idx(...iv)}]`], ['验证 u + v + t', String(iv[0] + iv[1] + iv[2])]];
+    lines.forEach(([a, b], i) => { const y = H * (0.1 + i * 0.12); txt(g, a, W * 0.08, y, C.muted, 13, 'left', 'middle'); txt(g, b, W * 0.62, y, i === 5 ? C.accent : C.ink, 15, 'left', 'middle', 700); });
+    txt(g, '常见:a₁ 轴 [21̄1̄0] = 三轴 [100]', W / 2, H * 0.95, C.muted, 12, 'center', 'middle');
+  },
+  drag: rot3d, tick: autoRot
+});
+// ⑫ 晶带定律
+STEPS.push({
+  tab: ['⑫ 晶带定律', 'hu + kv + lw = 0'],
+  aT: '晶带:都平行于同一个晶带轴的一组晶面', aS: '紫色粗线 = 晶带轴 [uvw](由两个晶面求出);半透明面 = 两个已知晶面;它们都平行于晶带轴',
+  bT: '用行列式求晶带轴(式 2-2)', bS: '',
+  ctl: [['z1', 'h₁', -2, 2, 1, v => v], ['z2', 'k₁', -2, 2, 1, v => v], ['z3', 'l₁', -2, 2, 1, v => v], ['z4', 'h₂', -2, 2, 1, v => v], ['z5', 'k₂', -2, 2, 1, v => v], ['z6', 'l₂', -2, 2, 1, v => v]],
+  lesson: () => { const a = [P.z1, P.z2, P.z3], b = [P.z4, P.z5, P.z6], c = cross(a, b), gg = gcd3(...c), uvw = c.map(x => x / gg), sum = [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; return `<h3>⑫ ${T('晶带')}定律</h3>
+<div class="chain"><div>所有相交于某一直线或平行于此直线的晶面组成一个晶带,这条直线叫晶带轴。晶带轴 [uvw] 中任一晶面 (hkl) 都满足</div><div class="q">hu + kv + lw = 0</div><div>(1)已知两晶面 (h₁k₁l₁)、(h₂k₂l₂),求它们的晶带轴:解联立方程,用行列式</div><div class="q">u : v : w = |k₁ l₁; k₂ l₂| : |l₁ h₁; l₂ h₂| : |h₁ k₁; h₂ k₂|<small>(2-2)</small></div><div>(2)已知两晶向求它们所决定的晶面,方法相同(2-3)。</div><div>(3)两晶面之和 (h₁+h₂, k₁+k₂, l₁+l₂) 也属于同一晶带。</div></div>
+<p><b>当前</b>:(${idx(...a)}) 与 (${idx(...b)}) 的晶带轴 = [${idx(...uvw)}];两面之和 (${idx(...sum)}) 也满足 hu + kv + lw = ${dot(sum, uvw)}。</p>
+<p>例(书中):(100) 与 (010) 在 [001] 晶带上,另一晶面为 (110)。</p>`; },
+  drawA(o) {
+    const g = o.g, a = [P.z1, P.z2, P.z3], b = [P.z4, P.z5, P.z6], ax = cross(a, b), pr0 = view(o, 0.24), sh = [-0.5, -0.5, -0.5], pr = v => pr0(add(v, sh));
+    drawCell(g, pr, [1, 0, 0], [0, 1, 0], [0, 0, 1], [0, 0, 0], C.ink, 1.2);
+    for (const [n, col] of [[a, C.c1], [b, C.c2]]) { if (!len(n)) continue; const pts = planePoly(...n, 0, [0.5, 0.5, 0.5]); if (pts.length >= 3) poly3(g, pr, pts, col, col, .3); }
+    if (len(ax) > 1e-9) { const u = mul(nrm(ax), 0.9); line3(g, pr, add([0.5, 0.5, 0.5], mul(u, -1)), add([0.5, 0.5, 0.5], u), C.accent, 4); }
+    const gg = gcd3(...ax); txt(g, len(ax) ? `晶带轴 [${idx(...ax.map(x => x / gg))}]` : '两个晶面平行,没有唯一的晶带轴', 12, 12, C.accent, 18, 'left', 'top', 700);
+  },
+  drawB(o) {
+    const g = o.g, W = o.w, H = o.h, a = [P.z1, P.z2, P.z3], b = [P.z4, P.z5, P.z6], d = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+    const mat = (x, y, p, q, r, s, lab, val) => { txt(g, lab, x, y - 34, C.muted, 12, 'center'); g.strokeStyle = C.ink; g.lineWidth = 1.4; g.beginPath(); g.moveTo(x - 30, y - 22); g.lineTo(x - 30, y + 22); g.moveTo(x + 30, y - 22); g.lineTo(x + 30, y + 22); g.stroke(); txt(g, `${p}   ${q}`, x, y - 10, C.ink, 14, 'center', 'middle', 600); txt(g, `${r}   ${s}`, x, y + 12, C.ink, 14, 'center', 'middle', 600); txt(g, `= ${val}`, x, y + 42, C.accent, 15, 'center', 'middle', 700); };
+    mat(W * 0.2, H * 0.4, a[1], a[2], b[1], b[2], 'u', d[0]); mat(W * 0.5, H * 0.4, a[2], a[0], b[2], b[0], 'v', d[1]); mat(W * 0.8, H * 0.4, a[0], a[1], b[0], b[1], 'w', d[2]);
+    const gg = gcd3(...d); txt(g, `⇒ [uvw] = [${idx(...d.map(x => x / gg))}]`, W / 2, H * 0.82, C.accent, 17, 'center', 'middle', 700);
+  },
+  drag: rot3d, tick: autoRot
+});
+// ⑬ 晶面间距
+const DSYS = ['立方', '四方', '正交', '六方'];
+STEPS.push({
+  tab: ['⑬ 晶面间距 d_hkl', '指数越大越密'],
+  aT: '一组平行晶面 (hkl) 在晶胞中的分布:指数越大,面越密、间距越小', aS: '可拖动旋转;用上一步的 h、k、l(晶面指数页的设置)或下方按钮',
+  bT: '晶面间距公式(式 2-4 ~ 2-7)', bS: '',
+  ctl: [['dsys', '晶系', 0, 3, 1, v => DSYS[v]], ['da', 'a / nm', 0.2, 0.6, 0.001, v => v.toFixed(3)], ['dc', 'c / nm(四方、六方、正交用)', 0.2, 0.8, 0.001, v => v.toFixed(3)]],
+  btn: [['(100)', () => setHKL(1, 0, 0)], ['(110)', () => setHKL(1, 1, 0)], ['(111)', () => setHKL(1, 1, 1)], ['(210)', () => setHKL(2, 1, 0)], ['(211)', () => setHKL(2, 1, 1)], ['(321)', () => setHKL(3, 2, 1)]],
+  lesson: () => `<h3>⑬ ${T('晶面间距')}</h3>
+<p>一组平行晶面中最邻近两个面的距离叫晶面间距。晶面族 {hkl} 指数不同,间距也不同:<b>晶面间距越大,面上原子排列越密</b>;间距越小,越稀。d_hkl 与指数和点阵常数的关系:</p>
+<div class="chain"><div class="q">正交:d = 1/√(h²/a² + k²/b² + l²/c²)<small>(2-4)</small></div><div class="q">四方:d = 1/√((h² + k²)/a² + l²/c²)<small>(2-5)</small></div><div class="q">立方:d = a/√(h² + k² + l²)<small>(2-6)</small></div><div class="q">六方:d = 1/√(4(h² + hk + k²)/(3a²) + l²/c²)<small>(2-7)</small></div></div>
+<p>这些公式只适用于简单晶胞。对体心、面心等复杂晶胞,要考虑附加原子面:例如体心立方的 (100) 面中间还夹着一层体心原子,实际间距是 a/2,相当于 (200) 的间距。</p>`,
+  drawA(o) {
+    const g = o.g, h = P.h, k = P.k, l = P.l, pr0 = view(o, 0.24), sh = [-0.5, -0.5, -0.5], pr = v => pr0(add(v, sh));
+    drawCell(g, pr, [1, 0, 0], [0, 1, 0], [0, 0, 1], [0, 0, 0], C.ink, 1.2);
+    const vals = [0, h, k, l, h + k, h + l, k + l, h + k + l], lo = Math.min(...vals), hi = Math.max(...vals); let cnt = 0;
+    for (let n = Math.ceil(lo); n <= Math.floor(hi); n++) { const pts = planePoly(h, k, l, n, [0, 0, 0]); if (pts.length >= 3) { poly3(g, pr, pts, n === 1 ? C.accent : C.c1, n === 1 ? C.accent : C.c1, .22); cnt++; } }
+    txt(g, `(${idx(h, k, l)}):晶胞内穿过 ${cnt} 个平行面`, 12, 12, C.accent, 15, 'left', 'top', 700);
+  },
+  drawB(o) {
+    const g = o.g, W = o.w, H = o.h, h = P.h, k = P.k, l = P.l, a = P.da, c = P.dc, b = (a + c) / 2;
+    const d = [a / Math.sqrt(h * h + k * k + l * l), 1 / Math.sqrt((h * h + k * k) / (a * a) + l * l / (c * c)), 1 / Math.sqrt(h * h / (a * a) + k * k / (b * b) + l * l / (c * c)), 1 / Math.sqrt(4 * (h * h + h * k + k * k) / (3 * a * a) + l * l / (c * c))][P.dsys];
+    txt(g, `${DSYS[P.dsys]}晶系 (${idx(h, k, l)})`, 12, 12, C.ink, 15, 'left', 'top', 700);
+    txt(g, `d = ${d.toFixed(4)} nm`, W / 2, H * 0.3, C.accent, 26, 'center', 'middle', 700);
+    const list = [[1, 0, 0], [1, 1, 0], [1, 1, 1], [2, 0, 0], [2, 1, 0], [2, 1, 1], [2, 2, 0], [3, 1, 0], [2, 2, 2], [3, 2, 1]]; const bw = W * 0.8 / list.length;
+    list.forEach((f, i) => { const dd = a / Math.sqrt(f[0] ** 2 + f[1] ** 2 + f[2] ** 2), hh = dd / a * H * 0.42, x = W * 0.1 + i * bw; g.fillStyle = f[0] === Math.abs(h) && f[1] === Math.abs(k) && f[2] === Math.abs(l) ? C.accent : C.line; g.fillRect(x + 2, H * 0.92 - hh, bw - 4, hh); txt(g, idx(...f), x + bw / 2, H * 0.94, C.muted, 10, 'center', 'top'); });
+    txt(g, '立方晶系各晶面的 d/a(柱高)', W / 2, H * 0.47, C.muted, 12, 'center', 'middle');
+  },
+  drag: rot3d, tick: autoRot
+});
+function setHKL(a, b, c) { P.h = a; P.k = b; P.l = c; }
+// ⑭ 极射赤平投影原理
+STEPS.push({
+  tab: ['⑭ 极射赤平投影(原理)', '面 → 法线 → 极点 → 投影'],
+  aT: '极射赤平投影的两步(图 2-27、2-29)', aS: '①晶面法线与投影球相交得极点;②极点与南极(下目测点)连线,与赤道平面的交点即投影点。可拖动旋转',
+  bT: '投影结果:赤道平面上的极点', bS: '● 上半球的极点,× 下半球的极点(从北极投影)',
+  ctl: [['sh1', 'h', -1, 2, 1, v => v], ['sh2', 'k', -1, 2, 1, v => v], ['sh3', 'l', -1, 2, 1, v => v]],
+  lesson: () => `<h3>⑭ ${T('极射赤平投影')}</h3>
+<div class="chain"><div>以晶体中心 O 为球心作投影球,过球心的水平面与球相交的大圆叫基圆,垂直于投影面的直径 NS 叫投影轴,N、S 为北极(上目测点)、南极(下目测点)。</div><div>第一步(球面投影):把晶体放在球心,作每个晶面的法线,与球面的交点叫晶面的${T('极点')}。极点在球面上的位置用方位角 φ 和极距角 ρ 表示。</div><div>第二步(赤平投影):把上半球的极点与南极 S 连线,与赤道平面的交点就是它的极射赤平投影点(●);下半球的极点改从北极投影(×)。</div></div>
+<p>主要性质:①与投影面平行的小圆投影成基圆的同心圆;②与投影面垂直的大圆投影成直线(直径);③倾斜的大圆投影成以基圆直径为弦的圆弧;④<b>球面上的角度在投影图上保持不变</b>——所以可以在纸上量出晶面之间的夹角(下一步)。</p>`,
+  drawA(o) {
+    const g = o.g, n0 = [P.sh1, P.sh2, P.sh3]; const pr = view(o, 0.34, 0.5, 0.5); const R = 1;
+    const circ = (f, col, lw, dash) => { g.strokeStyle = col; g.lineWidth = lw; g.setLineDash(dash || []); g.beginPath(); for (let i = 0; i <= 72; i++) { const p = pr(f(i / 72 * TAU)); i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); } g.stroke(); g.setLineDash([]); };
+    circ(a => [Math.cos(a), Math.sin(a), 0], C.accent, 2); circ(a => [Math.cos(a), 0, Math.sin(a)], C.line, 1); circ(a => [0, Math.cos(a), Math.sin(a)], C.line, 1);
+    poly3(g, pr, Array.from({ length: 48 }, (_, i) => [Math.cos(i / 48 * TAU), Math.sin(i / 48 * TAU), 0]), C.accent, null, .08);
+    line3(g, pr, [0, 0, -1.15], [0, 0, 1.15], C.ink, 1.4); const pN = pr([0, 0, 1.2]), pS = pr([0, 0, -1.2]); txt(g, 'N', pN[0] + 5, pN[1], C.ink, 13, 'left', 'middle', 700); txt(g, 'S', pS[0] + 5, pS[1], C.ink, 13, 'left', 'middle', 700);
+    if (!len(n0)) return; const n = nrm(n0), up = n[2] >= 0, eye = up ? [0, 0, -1] : [0, 0, 1], tt = 1 / (1 + Math.abs(n[2])), proj = [n[0] * tt, n[1] * tt, 0];
+    // 晶面(小方块)
+    const u = nrm(Math.abs(n[2]) < 0.9 ? cross(n, [0, 0, 1]) : cross(n, [1, 0, 0])), w = cross(n, u); poly3(g, pr, [add(mul(u, .35), mul(w, .35)), add(mul(u, -.35), mul(w, .35)), add(mul(u, -.35), mul(w, -.35)), add(mul(u, .35), mul(w, -.35))], C.c1, C.c1, .35);
+    const pf = pr([0, 0, 0]), pp = pr(n); arrow(g, pf[0], pf[1], pp[0], pp[1], C.c1, 2.2); dot3(g, pr, n, 6, C.c1, '#fff'); txt(g, '极点', pp[0] + 8, pp[1] - 6, C.c1, 12, 'left', 'middle', 700);
+    line3(g, pr, n, eye, C.gap, 1.6, [5, 4]); dot3(g, pr, proj, 7, C.gap, '#fff'); const pq = pr(proj); txt(g, '投影点', pq[0] + 8, pq[1] + 8, C.gap, 12, 'left', 'top', 700);
+    txt(g, `(${idx(...n0)}) 的极点在${up ? '上' : '下'}半球,从${up ? '南极 S' : '北极 N'} 连线投影`, 12, 12, C.ink, 13.5, 'left', 'top', 700);
+  },
+  drawB(o) { stereo(o, [[P.sh1, P.sh2, P.sh3]], true); },
+  drag: rot3d, tick: autoRot
+});
+function stereo(o, highlight, labelsAll, extra) {
+  const g = o.g, W = o.w, H = o.h, R = Math.min(W, H) * 0.42, cx = W / 2, cy = H / 2;
+  g.strokeStyle = C.ink; g.lineWidth = 1.8; g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.stroke();
+  g.strokeStyle = C.grid; g.lineWidth = 1; g.beginPath(); g.moveTo(cx - R, cy); g.lineTo(cx + R, cy); g.moveTo(cx, cy - R); g.lineTo(cx, cy + R); g.stroke();
+  const pp = n0 => { const n = nrm(n0), up = n[2] >= -1e-9, t = 1 / (1 + Math.abs(n[2])); return [cx + n[0] * t * R, cy - n[1] * t * R, up]; };
+  const fams = [[1, 0, 0], [1, 1, 0], [1, 1, 1]], cols = [C.c3, C.c1, C.c2];
+  fams.forEach((f, fi) => cubicFamily(...f).forEach(v => { if (v[2] < 0) return; const [x, y] = pp(v); g.fillStyle = cols[fi]; if (fi === 0 && v[2] === 0) { g.beginPath(); g.arc(x, y, 5, 0, TAU); g.fill(); } else { g.beginPath(); g.arc(x, y, 4.5, 0, TAU); g.fill(); } if (labelsAll) txt(g, idx(...v), x + 6, y - 6, cols[fi], 10, 'left', 'bottom', 600); }));
+  if (extra) extra(pp, R, cx, cy);
+  highlight.forEach(n0 => { if (!len(n0)) return; const [x, y, up] = pp(n0); g.strokeStyle = C.gap; g.lineWidth = 2.5; if (up) { g.beginPath(); g.arc(x, y, 9, 0, TAU); g.stroke(); } else { g.beginPath(); g.moveTo(x - 7, y - 7); g.lineTo(x + 7, y + 7); g.moveTo(x + 7, y - 7); g.lineTo(x - 7, y + 7); g.stroke(); } txt(g, `(${idx(...n0)})`, x + 10, y + 10, C.gap, 12.5, 'left', 'top', 700); });
+  txt(g, '(001) 标准投影:{100} 红、{110} 橙、{111} 绿', 8, H - 8, C.muted, 11.5, 'left', 'bottom');
+}
+// ⑮ 面角测量
+STEPS.push({
+  tab: ['⑮ 标准投影与面角', '晶带大圆 · 夹角'],
+  aT: '立方晶体 (001) 标准投影:两个晶面的极点与它们所在的晶带大圆', aS: '两个极点之间沿大圆量出的角度 = 两晶面法线的夹角 = 面角(图 2-39)',
+  bT: '面角的计算(立方晶系)', bS: '',
+  ctl: [['sh1', '晶面 1:h', -1, 2, 1, v => v], ['sh2', 'k', -1, 2, 1, v => v], ['sh3', 'l', -1, 2, 1, v => v], ['sh4', '晶面 2:h', -1, 2, 1, v => v], ['sh5', 'k', -1, 2, 1, v => v], ['sh6', 'l', -1, 2, 1, v => v]],
+  lesson: () => `<h3>⑮ 标准投影、${T('吴氏网')}与面角测量</h3>
+<p>把晶体中重要晶面的极点都投影出来就得到标准投影图(左图是立方晶体 (001) 投影)。同一晶带的晶面法线都垂直于晶带轴,它们的极点落在同一个<b>大圆</b>上,投影成过基圆直径两端的圆弧——所以可以在投影图上直接看出哪些晶面属于同一晶带。</p>
+<div class="chain"><div>吴氏网(图 2-37):画有经线(大圆)和纬线(小圆)投影、刻度 2° 的网。使用时把透明纸上的投影图与网的中心重合,转动透明纸使两个极点落在同一条经线(大圆)上,沿这条经线数刻度,就是两晶面的夹角(图 2-39)。</div><div>立方晶系也可以直接计算(法线夹角):</div><div class="q">cos φ = (h₁h₂ + k₁k₂ + l₁l₂) / √[(h₁² + k₁² + l₁²)(h₂² + k₂² + l₂²)]</div></div>
+<p>例:(100) 与 (110) 夹 45°,(100) 与 (111) 夹 54.74°,(110) 与 (111) 夹 35.26°。</p>`,
+  drawA(o) {
+    const n1 = [P.sh1, P.sh2, P.sh3], n2 = [P.sh4, P.sh5, P.sh6];
+    stereo(o, [n1, n2], true, (pp, R, cx, cy) => { if (!len(n1) || !len(n2)) return; const ax = cross(n1, n2); if (len(ax) < 1e-9) return; const a = nrm(n1), b = nrm(cross(nrm(ax), a)); const g = o.g;
+      g.strokeStyle = C.accent; g.lineWidth = 2; g.setLineDash([6, 4]); g.beginPath(); let st = false; for (let i = 0; i <= 360; i++) { const t = i / 360 * TAU, v = add(mul(a, Math.cos(t)), mul(b, Math.sin(t))); if (v[2] < -1e-6) { st = false; continue; } const [x, y] = pp(v); st ? g.lineTo(x, y) : (g.moveTo(x, y), st = true); } g.stroke(); g.setLineDash([]);
+      const ang = Math.acos(Math.max(-1, Math.min(1, dot(nrm(n1), nrm(n2))))); g.strokeStyle = C.gap; g.lineWidth = 3.5; g.beginPath(); st = false; for (let i = 0; i <= 60; i++) { const t = i / 60 * ang, v = add(mul(a, Math.cos(t)), mul(b, Math.sin(t))); const v2 = v[2] < 0 ? mul(v, -1) : v; const [x, y] = pp(v2); st ? g.lineTo(x, y) : (g.moveTo(x, y), st = true); } g.stroke(); });
+  },
+  drawB(o) {
+    const g = o.g, W = o.w, H = o.h, a = [P.sh1, P.sh2, P.sh3], b = [P.sh4, P.sh5, P.sh6]; if (!len(a) || !len(b)) { txt(g, '请输入两个非零晶面', W / 2, H / 2, C.muted, 13); return; }
+    const c = dot(a, b) / (len(a) * len(b)), ang = Math.acos(Math.max(-1, Math.min(1, c))) * 180 / PI;
+    const L = [[`(${idx(...a)}) 与 (${idx(...b)})`, ''], ['h₁h₂ + k₁k₂ + l₁l₂', String(dot(a, b))], ['√(h₁²+k₁²+l₁²)', len(a).toFixed(4)], ['√(h₂²+k₂²+l₂²)', len(b).toFixed(4)], ['cos φ', c.toFixed(4)], ['φ', ang.toFixed(2) + '°']];
+    L.forEach(([p, q], i) => { const y = H * (0.12 + i * 0.14); txt(g, p, W * 0.08, y, i === 0 ? C.ink : C.muted, i === 0 ? 15 : 13, 'left', 'middle', i === 0 ? 700 : 400); txt(g, q, W * 0.7, y, i === 5 ? C.accent : C.ink, i === 5 ? 22 : 15, 'left', 'middle', 700); });
+  }
+});
+/* ================= 框架 ================= */
+let cur = 0;
+$('tabs').innerHTML = STEPS.map((s, i) => `<button class="tab" data-s="${i}" aria-pressed="${i === 0}">${s.tab[0]}<small>${s.tab[1]}</small></button>`).join('');
+$('tabs').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) setStep(+b.dataset.s); });
+function setStep(i) {
+  cur = i; const s = STEPS[i];
+  document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.s === i)));
+  $('aTitle').textContent = s.aT; $('aSub').textContent = s.aS; $('bTitle').textContent = s.bT; $('bSub').textContent = s.bS;
+  if (typeof refreshLesson === 'function') refreshLesson(); else $('lesson').innerHTML = s.lesson(); if (typeof buildOps === 'function') buildOps(); if (s.enter) s.enter.call(s);
+  $('ctl').innerHTML = (s.ctl || []).map(([k, l, mn, mx, st]) => `<div class="field"><label for="c_${k}">${l}</label><output id="o_${k}"></output><input id="c_${k}" data-k="${k}" type="range" min="${mn}" max="${mx}" step="${st}"></div>`).join('');
+  $('btns').innerHTML = (s.btn || []).map(([l], j) => `<button class="btn" data-b="${j}">${l}</button>`).join('');
+  $('read').hidden = true;
+  syncCtl();
+}
+$('ctl').addEventListener('input', e => { const k = e.target.dataset.k; if (!k) return; P[k] = +e.target.value; if (k === 'a' || k === 'xi') getJ(); P.wanAuto = false; P.siAuto = false; if (k === 'pathS') P.playing = false; syncCtl(); });
+$('btns').addEventListener('click', e => { const b = e.target.closest('[data-b]'); if (!b) return; STEPS[cur].btn[+b.dataset.b][1](); });
+function syncCtl(quiet) { (STEPS[cur].ctl || []).forEach(([k, , , , , f]) => { const el = $('c_' + k); if (!el) return; if (!quiet || document.activeElement !== el) el.value = P[k]; $('o_' + k).textContent = f(P[k]); }); }
+$('cvA').addEventListener('click', e => { const s = STEPS[cur]; if (!s.click) return; const r = e.currentTarget.getBoundingClientRect(); s.click.call(s, e.clientX - r.left, e.clientY - r.top); });
+
+{ const c = $('cvA'); let dn = false;
+  const at = e => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  c.addEventListener('pointerdown', e => { const s = STEPS[cur]; if (!s.drag) return; dn = true; c.setPointerCapture(e.pointerId); s.drag.call(s, ...at(e)); });
+  c.addEventListener('pointermove', e => { const s = STEPS[cur]; c.style.cursor = s.drag ? 'crosshair' : 'default'; if (dn && s.drag) s.drag.call(s, ...at(e)); });
+  c.addEventListener('pointerup', () => dn = false); c.addEventListener('pointercancel', () => dn = false); }
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now; P.t += dt;
+  const s = STEPS[cur]; if (s.tick) s.tick.call(s, dt);
+  if (cvs.cvA.w) s.drawA.call(s, begin('cvA')); if (cvs.cvB.w) s.drawB.call(s, begin('cvB'));
+  requestAnimationFrame(frame);
+}
+const themeRefresh = () => readColors();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', themeRefresh);
+new MutationObserver(themeRefresh).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+readColors(); setStep(0); requestAnimationFrame(frame);
+
+var refreshLesson = function () { const s = STEPS[cur]; $('lesson').innerHTML = s.lesson(); };
+$('ctl').addEventListener('input', () => { if ([8, 9, 10, 11, 12, 4, 5, 6].includes(cur)) refreshLesson(); });
+window.sim = { P, STEPS, setStep, hklFrom, cubicFamily, classify, planePoly, orbit, OPS2 };
+})();
+</script>
+
+</body>
+</html>
